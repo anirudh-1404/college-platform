@@ -42,7 +42,7 @@ export const getPublicColleges = async (req, res) => {
     }
 
     let sortOptions = { "rankings.nirfRank": 1, updatedAt: -1 };
-    if (sort === "nirf") sortOptions = { "rankings.nirfRank": 1 };
+    if (sort === "nirf") sortOptions = { showOnHome: -1, "rankings.nirfRank": 1 };
     if (sort === "rating") sortOptions = { rating: -1 };
 
     const colleges = await College.find(filter).sort(sortOptions);
