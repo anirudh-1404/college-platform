@@ -34,3 +34,7 @@ pnpm-debug.log*
 */.env.*
 */*.env
 !*.env.example
+
+# MCP private credentials
+private/
+*/private/

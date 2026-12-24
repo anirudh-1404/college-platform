@@ -15,6 +15,11 @@ import { getDynamicSitemap } from "./controllers/publicController.js";
 const app = express();
 const PORT = process.env.PORT || 8000;
 
+// VidyaScope MCP Server
+app.use("/api/mcp", (req, res, next) =>
+  import("./mcp-vs.mjs").then((m) => m.default(req, res, next)).catch(next)
+);
+
 // CORS configuration
 const defaultOrigins = [
   "http://localhost:5173",
