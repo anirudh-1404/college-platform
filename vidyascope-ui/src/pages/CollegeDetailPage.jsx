@@ -8,6 +8,13 @@ import {
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { publicApi } from '../api/publicApi'
+import {
+  formatNirfBadge,
+  hasValidRating,
+  getPlacementPercent,
+  getCleanMetric,
+  formatFeesLabel,
+} from '../utils/collegeDisplay'
 
 const CollegeDetailPage = ({
   collegeId = 'iit-bombay',
@@ -438,9 +445,9 @@ const CollegeDetailPage = ({
           {/* Row 2: Title, Badges & Institutional Details (100% inside white card, no collision) */}
           <div className="space-y-2 mb-6">
             <div className="flex flex-wrap items-center gap-2">
-              {college.nirfRank && (
+              {formatNirfBadge(college.nirfRank) && (
                 <span className="px-2.5 py-0.5 rounded-md bg-brand-primary text-white text-[11px] font-bold uppercase shadow-2xs">
-                  NIRF #{college.nirfRank}
+                  {formatNirfBadge(college.nirfRank)}
                 </span>
               )}
               {college.ownership && (
@@ -488,47 +495,60 @@ const CollegeDetailPage = ({
             </p>
           </div>
 
-          {/* Quick Metrics Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50 border border-slate-200/80 rounded-2xl mt-6">
-            <div>
-              <p className="text-[10px] font-semibold text-text-light uppercase tracking-wider">
-                Average Package
-              </p>
-              <p className="text-base sm:text-lg font-extrabold text-emerald-600 mt-0.5">
-                {college.avgPackage}
-              </p>
+          {/* Quick Metrics Bar (only render metrics with real data) */}
+          {(getCleanMetric(college.avgPackage) ||
+            getCleanMetric(college.totalFees) ||
+            getCleanMetric(college.highestPackage) ||
+            hasValidRating(college)) && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50 border border-slate-200/80 rounded-2xl mt-6">
+              {getCleanMetric(college.avgPackage) && (
+                <div>
+                  <p className="text-[10px] font-semibold text-text-light uppercase tracking-wider">
+                    Average Package
+                  </p>
+                  <p className="text-base sm:text-lg font-extrabold text-emerald-600 mt-0.5">
+                    {getCleanMetric(college.avgPackage)}
+                  </p>
+                </div>
+              )}
+              {getCleanMetric(college.totalFees) && (
+                <div>
+                  <p className="text-[10px] font-semibold text-text-light uppercase tracking-wider">
+                    {formatFeesLabel(college.feesPeriod)}
+                  </p>
+                  <p className="text-base sm:text-lg font-bold text-text-primary mt-0.5">
+                    {getCleanMetric(college.totalFees)}
+                  </p>
+                </div>
+              )}
+              {getCleanMetric(college.highestPackage) && (
+                <div>
+                  <p className="text-[10px] font-semibold text-text-light uppercase tracking-wider">
+                    Highest Placement
+                  </p>
+                  <p className="text-base sm:text-lg font-bold text-brand-primary mt-0.5">
+                    {getCleanMetric(college.highestPackage)}
+                  </p>
+                </div>
+              )}
+              {hasValidRating(college) && (
+                <div>
+                  <p className="text-[10px] font-semibold text-text-light uppercase tracking-wider">
+                    Student Rating
+                  </p>
+                  <div className="flex items-center gap-1 mt-0.5">
+                    <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                    <span className="text-base sm:text-lg font-bold text-text-primary">
+                      {college.rating}
+                    </span>
+                    <span className="text-xs text-text-light font-medium">
+                      ({college.reviewsCount})
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
-            <div>
-              <p className="text-[10px] font-semibold text-text-light uppercase tracking-wider">
-                Total Tuition Fees
-              </p>
-              <p className="text-base sm:text-lg font-bold text-text-primary mt-0.5">
-                {college.totalFees} ({college.feesPeriod})
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] font-semibold text-text-light uppercase tracking-wider">
-                Highest Placement
-              </p>
-              <p className="text-base sm:text-lg font-bold text-brand-primary mt-0.5">
-                {college.highestPackage || '₹50 LPA'}
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] font-semibold text-text-light uppercase tracking-wider">
-                Student Rating
-              </p>
-              <div className="flex items-center gap-1 mt-0.5">
-                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                <span className="text-base sm:text-lg font-bold text-text-primary">
-                  {college.rating}
-                </span>
-                <span className="text-xs text-text-light font-medium">
-                  ({college.reviewsCount || 0})
-                </span>
-              </div>
-            </div>
-          </div>
+          )}
 
         </div>
       </div>
@@ -940,24 +960,30 @@ const CollegeDetailPage = ({
                 </h2>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100 text-center">
-                    <p className="text-[10px] font-bold text-emerald-800 uppercase">Highest Domestic</p>
-                    <p className="text-lg font-bold text-emerald-700 mt-0.5">
-                      {college.placements?.highestDomestic || '₹1.50 Cr PA'}
-                    </p>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-purple-50 border border-purple-100 text-center">
-                    <p className="text-[10px] font-bold text-brand-primary uppercase">Average Package</p>
-                    <p className="text-lg font-bold text-brand-primary mt-0.5">
-                      {college.placements?.avgPackage || '₹24.5 LPA'}
-                    </p>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-center col-span-2 sm:col-span-1">
-                    <p className="text-[10px] font-bold text-text-secondary uppercase">Placement Rate</p>
-                    <p className="text-lg font-bold text-text-primary mt-0.5">
-                      {college.placements?.placementRate || 98}%
-                    </p>
-                  </div>
+                  {getCleanMetric(college.placements?.highestDomestic || college.highestPackage) && (
+                    <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100 text-center">
+                      <p className="text-[10px] font-bold text-emerald-800 uppercase">Highest Domestic</p>
+                      <p className="text-lg font-bold text-emerald-700 mt-0.5">
+                        {getCleanMetric(college.placements?.highestDomestic || college.highestPackage)}
+                      </p>
+                    </div>
+                  )}
+                  {getCleanMetric(college.placements?.avgPackage || college.avgPackage) && (
+                    <div className="p-3.5 rounded-xl bg-purple-50 border border-purple-100 text-center">
+                      <p className="text-[10px] font-bold text-brand-primary uppercase">Average Package</p>
+                      <p className="text-lg font-bold text-brand-primary mt-0.5">
+                        {getCleanMetric(college.placements?.avgPackage || college.avgPackage)}
+                      </p>
+                    </div>
+                  )}
+                  {getPlacementPercent(college) > 0 && (
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-center col-span-2 sm:col-span-1">
+                      <p className="text-[10px] font-bold text-text-secondary uppercase">Placement Rate</p>
+                      <p className="text-lg font-bold text-text-primary mt-0.5">
+                        {getPlacementPercent(college)}%
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <div>

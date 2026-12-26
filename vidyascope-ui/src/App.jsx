@@ -56,6 +56,7 @@ const HomePage = ({
     <ExploreStreams
       onSelectStream={handleSelectCategory}
       onNavigateListing={onNavigateListing}
+      onSelectCollege={onSelectCollege}
     />
     <TopColleges
       onSelectCollege={onSelectCollege}

@@ -167,28 +167,31 @@ const collegeSchema = new mongoose.Schema(
     },
     admissionCutoffs: [cutoffSchema],
     placements: {
-      highestDomestic: { type: String, default: "₹1.50 Cr PA" },
-      highestInternational: { type: String, default: "₹2.20 Cr PA" },
-      avgPackage: { type: String, default: "₹24.5 LPA" },
-      medianSalary: { type: String, default: "₹20.0 LPA" },
-      placementRate: { type: Number, default: 98 },
+      highestDomestic: { type: String, default: "" },
+      highestInternational: { type: String, default: "" },
+      avgPackage: { type: String, default: "" },
+      medianSalary: { type: String, default: "" },
+      placementRate: { type: Number, default: 0 },
       topRecruiters: {
         type: [String],
-        default: ["Google", "Microsoft", "Goldman Sachs", "Texas Instruments", "Qualcomm", "Amazon"],
+        default: [],
       },
     },
     rankings: {
-      nirfRank: { type: Number, default: 3 },
+      nirfRank: { type: mongoose.Schema.Types.Mixed, default: null },
+      nirfRankBand: { type: String, default: "" },
+      nirfBand: { type: String, default: "" },
       nirfCategory: { type: String, default: "Engineering" },
       nirfYear: { type: Number, default: 2025 },
-      naacGrade: { type: String, default: "A++ (3.88 CGPA)" },
-      naacCgpa: { type: String, default: "3.88" },
-      otherRankings: { type: [mongoose.Schema.Types.Mixed], default: ["QS World University Rankings: #118", "India Today: #2"] },
+      naacGrade: { type: String, default: "" },
+      naacCgpa: { type: String, default: "" },
+      otherRankings: { type: [mongoose.Schema.Types.Mixed], default: [] },
     },
     additionalRankings: [rankingAgencySchema],
-    nirfRank: { type: Number, default: 3 },
+    nirfRank: { type: mongoose.Schema.Types.Mixed, default: null },
+    nirfRankBand: { type: String, default: "" },
     nirfCategory: { type: String, default: "Engineering" },
-    naacGrade: { type: String, default: "A++ (3.88 CGPA)" },
+    naacGrade: { type: String, default: "" },
     lastUpdated: { type: String, default: "Just now" },
 
     // Location & Contact flat fields for convenience & resilience
@@ -258,7 +261,7 @@ const collegeSchema = new mongoose.Schema(
     adminFeedback: [feedbackSchema],
 
     // Platform Exclusive Metadata
-    rating: { type: Number, default: 4.8 },
+    rating: { type: Number, default: 0 },
     reviewsCount: { type: Number, default: 0 },
     views: { type: Number, default: 0 },
     prosAndCons: {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { X, Scale, ArrowRight, ChevronDown, ChevronUp, Plus } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { formatNirfBadge } from '../utils/collegeDisplay'
 
 const CompareTray = ({
   selectedColleges = [],
@@ -117,7 +118,7 @@ const CompareTray = ({
                   const collegeId = college.id || college._id || college.slug
                   const name = college.shortName || college.name || 'College'
                   const imageSrc = college.image || college.logo
-                  const locationText = college.city || college.location || (college.nirfRank ? `NIRF #${college.nirfRank}` : 'India')
+                  const locationText = college.city || college.location || formatNirfBadge(college.nirfRank) || 'India'
 
                   return (
                     <motion.div

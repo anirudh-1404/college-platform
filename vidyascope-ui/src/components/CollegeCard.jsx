@@ -1,6 +1,13 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import { MapPin, Star, TrendingUp, Heart, ArrowRight } from 'lucide-react'
+import {
+  formatNirfBadge,
+  hasValidRating,
+  getPlacementPercent,
+  getCleanMetric,
+  formatFeesLabel,
+} from '../utils/collegeDisplay'
 
 const CollegeCard = ({
   college,
@@ -12,6 +19,13 @@ const CollegeCard = ({
   onToggleShortlist,
 }) => {
   const isGrid = viewMode === 'grid'
+  const nirfBadge = formatNirfBadge(college.nirfRank)
+  const showRating = hasValidRating(college)
+  const placementPercent = getPlacementPercent(college)
+  const avgPackage = getCleanMetric(college.avgPackage)
+  const totalFees = getCleanMetric(college.totalFees)
+  const highestPackage = getCleanMetric(college.highestPackage)
+  const feesLabel = formatFeesLabel(college.feesPeriod)
 
   return (
     <motion.div
@@ -44,12 +58,16 @@ const CollegeCard = ({
 
         {/* 3D Floating Badges */}
         <div className="absolute top-3 left-3 flex items-center gap-1.5 z-10">
-          <span className="px-2.5 py-0.5 rounded-lg bg-slate-900/85 text-white text-[10px] font-bold uppercase shadow-md shadow-black/15 backdrop-blur-md border border-white/20">
-            NIRF #{college.nirfRank}
-          </span>
-          <span className="px-2.5 py-0.5 rounded-lg bg-white/90 text-text-primary text-[10px] font-bold uppercase shadow-md shadow-black/10 backdrop-blur-md border border-white/95">
-            {college.ownership}
-          </span>
+          {nirfBadge && (
+            <span className="px-2.5 py-0.5 rounded-lg bg-slate-900/85 text-white text-[10px] font-bold uppercase shadow-md shadow-black/15 backdrop-blur-md border border-white/20">
+              {nirfBadge}
+            </span>
+          )}
+          {college.ownership && (
+            <span className="px-2.5 py-0.5 rounded-lg bg-white/90 text-text-primary text-[10px] font-bold uppercase shadow-md shadow-black/10 backdrop-blur-md border border-white/95">
+              {college.ownership}
+            </span>
+          )}
         </div>
 
         {/* Shortlist Button */}
@@ -90,11 +108,13 @@ const CollegeCard = ({
               </p>
             </div>
 
-            {/* Rating */}
-            <div className="flex items-center gap-1 px-2.5 py-1 bg-amber-50/95 border border-amber-200/80 rounded-xl flex-shrink-0 text-xs font-bold text-amber-900 shadow-2xs">
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-              <span>{college.rating}</span>
-            </div>
+            {/* Rating (hidden when no reviews) */}
+            {showRating && (
+              <div className="flex items-center gap-1 px-2.5 py-1 bg-amber-50/95 border border-amber-200/80 rounded-xl flex-shrink-0 text-xs font-bold text-amber-900 shadow-2xs">
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                <span>{college.rating}</span>
+              </div>
+            )}
           </div>
 
           {/* Exam Badges */}
@@ -108,44 +128,52 @@ const CollegeCard = ({
                   {exam}
                 </span>
               ))}
-            {college.placementPercent && (
+            {placementPercent > 0 && (
               <span className="px-2.5 py-0.5 rounded-lg bg-emerald-50/95 border border-emerald-200/80 text-emerald-700 text-[11px] font-semibold flex items-center gap-1 shadow-2xs">
                 <TrendingUp className="h-3 w-3" />
-                <span>{college.placementPercent}% Placement</span>
+                <span>{placementPercent}% Placement</span>
               </span>
             )}
           </div>
         </div>
 
-        {/* Stats Grid - 3D Floating Pod */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 bg-white/70 backdrop-blur-xl p-3 sm:p-3.5 rounded-xl border border-white/95 shadow-[0_6px_18px_rgba(3,60,141,0.06),inset_0_1.5px_2px_rgba(255,255,255,1)] text-xs">
-          <div>
-            <span className="text-[10px] text-text-light font-bold uppercase tracking-wider block">
-              Avg Package
-            </span>
-            <span className="font-extrabold text-emerald-600">
-              {college.avgPackage}
-            </span>
-          </div>
+        {/* Stats Grid - 3D Floating Pod (only show metrics with real values) */}
+        {(avgPackage || totalFees || highestPackage) && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 bg-white/70 backdrop-blur-xl p-3 sm:p-3.5 rounded-xl border border-white/95 shadow-[0_6px_18px_rgba(3,60,141,0.06),inset_0_1.5px_2px_rgba(255,255,255,1)] text-xs">
+            {avgPackage && (
+              <div>
+                <span className="text-[10px] text-text-light font-bold uppercase tracking-wider block">
+                  Avg Package
+                </span>
+                <span className="font-extrabold text-emerald-600">
+                  {avgPackage}
+                </span>
+              </div>
+            )}
 
-          <div className="border-l border-slate-200/70 pl-2 sm:pl-3">
-            <span className="text-[10px] text-text-light font-bold uppercase tracking-wider block">
-              Total Fees ({college.feesPeriod})
-            </span>
-            <span className="font-extrabold text-text-primary">
-              {college.totalFees}
-            </span>
-          </div>
+            {totalFees && (
+              <div className={avgPackage ? 'border-l border-slate-200/70 pl-2 sm:pl-3' : ''}>
+                <span className="text-[10px] text-text-light font-bold uppercase tracking-wider block">
+                  {feesLabel}
+                </span>
+                <span className="font-extrabold text-text-primary">
+                  {totalFees}
+                </span>
+              </div>
+            )}
 
-          <div className="col-span-2 sm:col-span-1 border-t sm:border-t-0 sm:border-l border-slate-200/70 pt-1.5 sm:pt-0 pl-0 sm:pl-3">
-            <span className="text-[10px] text-text-light font-bold uppercase tracking-wider block">
-              Highest Offer
-            </span>
-            <span className="font-extrabold text-[#033C8D]">
-              {college.highestPackage || '₹45 LPA'}
-            </span>
+            {highestPackage && (
+              <div className="col-span-2 sm:col-span-1 border-t sm:border-t-0 sm:border-l border-slate-200/70 pt-1.5 sm:pt-0 pl-0 sm:pl-3">
+                <span className="text-[10px] text-text-light font-bold uppercase tracking-wider block">
+                  Highest Offer
+                </span>
+                <span className="font-extrabold text-[#033C8D]">
+                  {highestPackage}
+                </span>
+              </div>
+            )}
           </div>
-        </div>
+        )}
 
         {/* Bottom Actions Row */}
         <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-slate-100/90 text-xs">

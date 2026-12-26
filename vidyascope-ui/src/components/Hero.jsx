@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { publicApi } from '../api/publicApi'
+import { formatNirfBadge, getCleanMetric } from '../utils/collegeDisplay'
 import { fadeInUp, staggerContainer } from '../utils/animations'
 
 
@@ -214,9 +215,9 @@ const Hero = ({
                               </div>
 
                               <div className="flex items-center gap-2 flex-shrink-0">
-                                {item.nirfRank && (
+                                {formatNirfBadge(item.nirfRank) && (
                                   <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold border border-amber-200/60">
-                                    NIRF #{item.nirfRank}
+                                    {formatNirfBadge(item.nirfRank)}
                                   </span>
                                 )}
                                 <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-[#033C8D] group-hover:translate-x-0.5 transition-transform" />
@@ -301,22 +302,21 @@ const Hero = ({
                 })().map((college) => {
                   const collegeId = college.id || college.slug || college._id
                   const highestSalary =
-                    college.highestPackage || college.placements?.highestDomestic || '₹1.50 Cr PA'
+                    getCleanMetric(college.highestPackage) || getCleanMetric(college.placements?.highestDomestic)
                   const avgSalary =
-                    college.avgPackage || college.placements?.avgPackage || '₹24.5 LPA'
+                    getCleanMetric(college.avgPackage) || getCleanMetric(college.placements?.avgPackage)
                   const locationText =
                     college.location ||
                     (college.locationContact
                       ? `${college.locationContact.city || ''}${college.locationContact.city && college.locationContact.state ? ', ' : ''}${college.locationContact.state || 'India'}`
                       : 'India')
+                  const nirfLabel = formatNirfBadge(college.nirfRank)
                   const tagText =
                     college.naacGrade
                       ? college.naacGrade.includes('A++')
                         ? 'A++ NAAC'
                         : college.naacGrade.split(' ')[0]
-                      : college.nirfRank
-                      ? `NIRF #${college.nirfRank}`
-                      : college.ownership || 'Government'
+                      : nirfLabel || college.ownership || 'Verified'
 
                   return (
                     <motion.div

@@ -14,6 +14,13 @@ import {
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { publicApi } from '../api/publicApi'
+import {
+  formatNirfBadge,
+  hasValidRating,
+  getPlacementPercent,
+  getCleanMetric,
+  formatFeesLabel,
+} from '../utils/collegeDisplay'
 
 const CollegeComparePage = ({
   selectedColleges = [],
@@ -50,11 +57,14 @@ const CollegeComparePage = ({
                 c.image ||
                 c.logo ||
                 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=800&q=80',
-              avgPackage: c.avgPackage || c.placements?.avgPackage || '₹18.5 LPA',
-              totalFees: c.totalFees || '₹8.5 Lakhs',
-              rating: c.rating || 4.8,
-              ownership: c.ownership || 'Government',
-              nirfRank: c.nirfRank || c.rankings?.nirfRank || 1,
+              avgPackage: getCleanMetric(c.avgPackage) || getCleanMetric(c.placements?.avgPackage),
+              totalFees: getCleanMetric(c.totalFees),
+              feesPeriod: getCleanMetric(c.feesPeriod),
+              rating: hasValidRating(c) ? c.rating : null,
+              reviewsCount: Number(c.reviewsCount) || 0,
+              ownership: c.ownership || '',
+              nirfRank: c.nirfRank ?? c.rankings?.nirfRank ?? null,
+              placementPercent: getPlacementPercent(c),
             }))
             setAllLiveColleges(normalized)
           } else {
@@ -289,9 +299,9 @@ const CollegeComparePage = ({
                           }}
                         />
                         {/* Rank Badge */}
-                        {college.nirfRank && (
+                        {formatNirfBadge(college.nirfRank) && (
                           <span className="px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[9px] font-bold uppercase backdrop-blur-xs absolute top-2 left-2">
-                            NIRF #{college.nirfRank}
+                            {formatNirfBadge(college.nirfRank)}
                           </span>
                         )}
                         {/* Selected / Add Icon Badge */}
@@ -314,31 +324,39 @@ const CollegeComparePage = ({
                       </h3>
                       <div className="flex items-center justify-between text-[11px] text-slate-400 mt-0.5">
                         <span className="truncate">{college.location || 'India'}</span>
-                        <span className="flex items-center gap-0.5 text-amber-500 font-bold ml-1 shrink-0">
-                          <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                          <span>{college.rating || '4.8'}</span>
-                        </span>
+                        {hasValidRating(college) && (
+                          <span className="flex items-center gap-0.5 text-amber-500 font-bold ml-1 shrink-0">
+                            <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                            <span>{college.rating}</span>
+                          </span>
+                        )}
                       </div>
 
                       {/* Key Metrics Pill */}
-                      <div className="grid grid-cols-2 gap-1.5 p-2 bg-slate-50/90 rounded-lg border border-slate-100 text-[10px] mt-2 mb-2">
-                        <div>
-                          <span className="text-slate-400 uppercase font-semibold block text-[9px]">
-                            Avg Package
-                          </span>
-                          <span className="font-bold text-emerald-600 truncate block">
-                            {college.avgPackage || '₹18.5 LPA'}
-                          </span>
+                      {(getCleanMetric(college.avgPackage) || getCleanMetric(college.totalFees)) && (
+                        <div className="grid grid-cols-2 gap-1.5 p-2 bg-slate-50/90 rounded-lg border border-slate-100 text-[10px] mt-2 mb-2">
+                          {getCleanMetric(college.avgPackage) && (
+                            <div>
+                              <span className="text-slate-400 uppercase font-semibold block text-[9px]">
+                                Avg Package
+                              </span>
+                              <span className="font-bold text-emerald-600 truncate block">
+                                {getCleanMetric(college.avgPackage)}
+                              </span>
+                            </div>
+                          )}
+                          {getCleanMetric(college.totalFees) && (
+                            <div>
+                              <span className="text-slate-400 uppercase font-semibold block text-[9px]">
+                                {formatFeesLabel(college.feesPeriod)}
+                              </span>
+                              <span className="font-bold text-slate-800 truncate block">
+                                {getCleanMetric(college.totalFees)}
+                              </span>
+                            </div>
+                          )}
                         </div>
-                        <div>
-                          <span className="text-slate-400 uppercase font-semibold block text-[9px]">
-                            Total Fees
-                          </span>
-                          <span className="font-bold text-slate-800 truncate block">
-                            {college.totalFees || '₹8.5 Lakhs'}
-                          </span>
-                        </div>
-                      </div>
+                      )}
                     </div>
 
                     {/* Action Footer Button */}
@@ -399,7 +417,7 @@ const CollegeComparePage = ({
                           />
                           <div>
                             <span className="text-[11px] font-semibold text-slate-500 block">
-                              NIRF #{college.nirfRank || 1} • {college.ownership || 'Verified'}
+                              {[formatNirfBadge(college.nirfRank), college.ownership || 'Verified'].filter(Boolean).join(' • ')}
                             </span>
                             <h3 className="font-serif text-sm font-bold text-text-primary mt-1 line-clamp-2">
                               {college.name}
@@ -453,10 +471,14 @@ const CollegeComparePage = ({
                     </td>
                     {comparedList.map((c) => (
                       <td key={c.id || c.slug} className="p-3.5 border-r border-border-color text-text-secondary">
-                        <span className="font-bold text-text-primary flex items-center gap-1">
-                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                          {c.rating || 4.8} / 5 ({c.reviewsCount || 100}+ reviews)
-                        </span>
+                        {hasValidRating(c) ? (
+                          <span className="font-bold text-text-primary flex items-center gap-1">
+                            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                            {c.rating} / 5 ({c.reviewsCount} reviews)
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )}
                       </td>
                     ))}
                     {comparedList.length < 4 && <td />}
@@ -469,7 +491,7 @@ const CollegeComparePage = ({
                     </td>
                     {comparedList.map((c) => (
                       <td key={c.id || c.slug} className="p-3.5 border-r border-border-color font-bold text-emerald-600">
-                        {c.avgPackage || (c.placements?.avgPackage) || '₹12.5 LPA'}
+                        {getCleanMetric(c.avgPackage || c.placements?.avgPackage) || '—'}
                       </td>
                     ))}
                     {comparedList.length < 4 && <td />}
@@ -482,7 +504,7 @@ const CollegeComparePage = ({
                     </td>
                     {comparedList.map((c) => (
                       <td key={c.id || c.slug} className="p-3.5 border-r border-border-color font-bold text-slate-900">
-                        {c.highestPackage || (c.placements?.highestDomestic) || '₹45.0 LPA'}
+                        {getCleanMetric(c.highestPackage || c.placements?.highestDomestic) || '—'}
                       </td>
                     ))}
                     {comparedList.length < 4 && <td />}
@@ -493,11 +515,15 @@ const CollegeComparePage = ({
                     <td className="p-3.5 font-bold text-text-primary bg-slate-50/50 border-r border-border-color">
                       Total Tuition Fees
                     </td>
-                    {comparedList.map((c) => (
-                      <td key={c.id || c.slug} className="p-3.5 border-r border-border-color font-bold text-text-primary">
-                        {c.totalFees || c.coursesOffered?.[0]?.fee || '₹2.5 Lakhs/yr'}
-                      </td>
-                    ))}
+                    {comparedList.map((c) => {
+                      const fee = getCleanMetric(c.totalFees || c.coursesOffered?.[0]?.fee)
+                      const period = getCleanMetric(c.feesPeriod)
+                      return (
+                        <td key={c.id || c.slug} className="p-3.5 border-r border-border-color font-bold text-text-primary">
+                          {fee ? (period ? `${fee} (${period})` : fee) : '—'}
+                        </td>
+                      )
+                    })}
                     {comparedList.length < 4 && <td />}
                   </tr>
 
@@ -506,11 +532,14 @@ const CollegeComparePage = ({
                     <td className="p-3.5 font-bold text-text-primary bg-slate-50/50 border-r border-border-color">
                       Placement Rate
                     </td>
-                    {comparedList.map((c) => (
-                      <td key={c.id || c.slug} className="p-3.5 border-r border-border-color font-semibold text-text-primary">
-                        {c.placementPercent || (c.placements?.placementRate) || 90}% Placed
-                      </td>
-                    ))}
+                    {comparedList.map((c) => {
+                      const rate = getPlacementPercent(c)
+                      return (
+                        <td key={c.id || c.slug} className="p-3.5 border-r border-border-color font-semibold text-text-primary">
+                          {rate > 0 ? `${rate}% Placed` : '—'}
+                        </td>
+                      )
+                    })}
                     {comparedList.length < 4 && <td />}
                   </tr>
 

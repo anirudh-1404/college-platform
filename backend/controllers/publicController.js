@@ -8,6 +8,100 @@ import { Blog } from "../models/Blog.js";
 import { TrafficLog } from "../models/TrafficLog.js";
 import { sendInquiryNotificationEmail } from "../utils/emailService.js";
 
+// Helpers: Clean formatting without fabricating fake ratings, NIRF ranks, placements, or fee periods
+const extractNirfBandFromExtras = (c, numericRank) => {
+  const bandRegex = /\b(\d+\s*[-–]\s*\d+|\d+\+)\b/;
+  const extras = [
+    ...(Array.isArray(c.rankings?.otherRankings) ? c.rankings.otherRankings : []),
+    ...(Array.isArray(c.additionalRankings) ? c.additionalRankings : []),
+  ];
+  for (const entry of extras) {
+    const text =
+      typeof entry === "string"
+        ? entry
+        : entry && typeof entry === "object"
+        ? `${entry.agency || ""} ${entry.rank || ""} ${entry.category || ""}`
+        : "";
+    if (!/nirf/i.test(text)) continue;
+    const match = text.match(bandRegex);
+    if (match) {
+      const normalized = match[1].replace(/\s+/g, "").replace("–", "-");
+      if (!numericRank || normalized.startsWith(`${numericRank}-`) || normalized.startsWith(`${numericRank}+`)) {
+        return normalized;
+      }
+    }
+  }
+  return null;
+};
+
+const resolveNirfRank = (c) => {
+  const explicitBand = [
+    c.rankings?.nirfRankBand,
+    c.rankings?.nirfBand,
+    c.nirfRankBand,
+    c.nirfBand,
+  ]
+    .map((v) => (v == null ? "" : String(v).trim()))
+    .find((v) => v && v !== "0");
+  if (explicitBand) return explicitBand.replace("–", "-");
+
+  const raw = c.rankings?.nirfRank ?? c.nirfRank;
+  if (raw == null || raw === "") {
+    return extractNirfBandFromExtras(c, null);
+  }
+
+  if (typeof raw === "string") {
+    const trimmed = raw.trim().replace("–", "-");
+    if (!trimmed || trimmed === "0") return extractNirfBandFromExtras(c, null);
+    if (/[-+]/.test(trimmed)) return trimmed;
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed) || parsed <= 0) return extractNirfBandFromExtras(c, null);
+    return extractNirfBandFromExtras(c, parsed) || parsed;
+  }
+
+  const num = Number(raw);
+  if (!Number.isFinite(num) || num <= 0) return extractNirfBandFromExtras(c, null);
+  return extractNirfBandFromExtras(c, num) || num;
+};
+
+const nirfSortKey = (nirfRank) => {
+  if (nirfRank == null || nirfRank === "" || nirfRank === 0) return Number.MAX_SAFE_INTEGER;
+  const match = String(nirfRank).match(/\d+/);
+  const num = match ? Number(match[0]) : NaN;
+  return Number.isFinite(num) && num > 0 ? num : Number.MAX_SAFE_INTEGER;
+};
+
+const resolvePlacementPercent = (c) => {
+  const raw = c.placements?.placementRate ?? c.placementPercent;
+  const num = Number(raw);
+  return Number.isFinite(num) && num > 0 ? num : 0;
+};
+
+const resolveCleanText = (val) => {
+  if (val == null) return "";
+  const s = String(val).trim();
+  if (!s || s === "0" || /^n\/?a$/i.test(s)) return "";
+  return s;
+};
+
+const resolveRatingAndReviews = (c) => {
+  const reviewsCount = Number(c.reviewsCount) > 0 ? Number(c.reviewsCount) : 0;
+  const rawRating = Number(c.rating);
+  const rating = reviewsCount > 0 && Number.isFinite(rawRating) && rawRating > 0 ? rawRating : null;
+  return { rating, reviewsCount };
+};
+
+const resolveFeesPeriod = (c) => {
+  const direct = resolveCleanText(c.feesPeriod);
+  if (direct) return direct;
+  const courseDuration = resolveCleanText(c.coursesOffered?.[0]?.duration);
+  return courseDuration || "";
+};
+
+const resolveTotalFees = (c) => {
+  return resolveCleanText(c.totalFees) || resolveCleanText(c.coursesOffered?.[0]?.fee) || "";
+};
+
 // 1. GET ALL PUBLISHED COLLEGES (With Search & Filter Query Support)
 export const getPublicColleges = async (req, res) => {
   try {
@@ -41,48 +135,66 @@ export const getPublicColleges = async (req, res) => {
       ];
     }
 
-    let sortOptions = { "rankings.nirfRank": 1, updatedAt: -1 };
-    if (sort === "nirf") sortOptions = { showOnHome: -1, "rankings.nirfRank": 1 };
-    if (sort === "rating") sortOptions = { rating: -1 };
-
-    const colleges = await College.find(filter).sort(sortOptions);
+    const colleges = await College.find(filter).sort({ updatedAt: -1 });
 
     // Map to clean format for public frontend consumption
-    const formatted = colleges.map((c) => ({
-      id: c.slug || c._id,
-      slug: c.slug,
-      name: c.name,
-      shortName: c.shortName || c.name,
-      stream: c.stream,
-      ownership: c.ownership,
-      establishmentYear: c.establishmentYear,
-      campusArea: c.campusArea,
-      description: c.description,
-      logo: c.logo,
-      image: c.image,
-      location: `${c.locationContact?.city || ""}${c.locationContact?.city && c.locationContact?.state ? ", " : ""}${c.locationContact?.state || "India"}`,
-      locationContact: c.locationContact,
-      nirfRank: c.rankings?.nirfRank || 1,
-      naacGrade: c.rankings?.naacGrade || "A++",
-      rating: c.rating || 4.8,
-      reviewsCount: c.reviewsCount || 120,
-      avgPackage: c.placements?.avgPackage || "₹18.5 LPA",
-      highestPackage: c.placements?.highestDomestic || "₹1.50 Cr PA",
-      totalFees: c.coursesOffered?.[0]?.fee || "₹2.5 Lakhs/year",
-      feesPeriod: "4 Years",
-      examAccepted: c.admissions?.examAccepted || ["National Entrance"],
-      placementPercent: c.placements?.placementRate || 95,
-      facilities: c.facilities || [],
-      coursesOffered: c.coursesOffered || [],
-      admissionCutoffs: c.admissionCutoffs || [],
-      placements: c.placements,
-      hiddenCosts: c.hiddenCosts,
-      gallery: c.gallery,
-      prosAndCons: c.prosAndCons,
-      similarColleges: c.similarColleges,
-      snapshot: c.snapshot,
-      showOnHome: Boolean(c.showOnHome),
-    }));
+    const formatted = colleges.map((c) => {
+      const nirfRank = resolveNirfRank(c);
+      const { rating, reviewsCount } = resolveRatingAndReviews(c);
+      const placementPercent = resolvePlacementPercent(c);
+      const avgPackage = resolveCleanText(c.placements?.avgPackage) || resolveCleanText(c.avgPackage);
+      const highestPackage = resolveCleanText(c.placements?.highestDomestic) || resolveCleanText(c.highestPackage);
+      const totalFees = resolveTotalFees(c);
+      const feesPeriod = resolveFeesPeriod(c);
+
+      return {
+        id: c.slug || c._id,
+        slug: c.slug,
+        name: c.name,
+        shortName: c.shortName || c.name,
+        stream: c.stream,
+        ownership: c.ownership,
+        establishmentYear: c.establishmentYear,
+        campusArea: c.campusArea,
+        description: c.description,
+        logo: c.logo,
+        image: c.image,
+        location: `${c.locationContact?.city || ""}${c.locationContact?.city && c.locationContact?.state ? ", " : ""}${c.locationContact?.state || "India"}`,
+        locationContact: c.locationContact,
+        nirfRank,
+        naacGrade: resolveCleanText(c.rankings?.naacGrade) || resolveCleanText(c.naacGrade),
+        rating,
+        reviewsCount,
+        avgPackage,
+        highestPackage,
+        totalFees,
+        feesPeriod,
+        examAccepted: c.examAccepted?.length ? c.examAccepted : (c.admissions?.examAccepted || []),
+        placementPercent,
+        facilities: c.facilities || [],
+        coursesOffered: c.coursesOffered || [],
+        admissionCutoffs: c.admissionCutoffs || [],
+        placements: c.placements,
+        hiddenCosts: c.hiddenCosts,
+        gallery: c.gallery,
+        prosAndCons: c.prosAndCons,
+        similarColleges: c.similarColleges,
+        snapshot: c.snapshot,
+        showOnHome: Boolean(c.showOnHome),
+      };
+    });
+
+    // Clean JS sort so unranked (null/0) colleges don't sort ahead of NIRF #1
+    if (sort === "rating") {
+      formatted.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    } else if (sort === "nirf") {
+      formatted.sort((a, b) => {
+        if (a.showOnHome !== b.showOnHome) return a.showOnHome ? -1 : 1;
+        return nirfSortKey(a.nirfRank) - nirfSortKey(b.nirfRank);
+      });
+    } else {
+      formatted.sort((a, b) => nirfSortKey(a.nirfRank) - nirfSortKey(b.nirfRank));
+    }
 
     return res.status(200).json({
       success: true,
@@ -109,6 +221,14 @@ export const getPublicCollegeDetail = async (req, res) => {
       return res.status(404).json({ success: false, message: "College not found or not yet published." });
     }
 
+    const nirfRank = resolveNirfRank(college);
+    const { rating, reviewsCount } = resolveRatingAndReviews(college);
+    const placementPercent = resolvePlacementPercent(college);
+    const avgPackage = resolveCleanText(college.placements?.avgPackage) || resolveCleanText(college.avgPackage);
+    const highestPackage = resolveCleanText(college.placements?.highestDomestic) || resolveCleanText(college.highestPackage);
+    const totalFees = resolveTotalFees(college);
+    const feesPeriod = resolveFeesPeriod(college);
+
     const formatted = {
       id: college.slug || college._id,
       slug: college.slug,
@@ -123,16 +243,16 @@ export const getPublicCollegeDetail = async (req, res) => {
       image: college.image,
       location: `${college.locationContact?.city || ""}${college.locationContact?.city && college.locationContact?.state ? ", " : ""}${college.locationContact?.state || "India"}`,
       locationContact: college.locationContact,
-      nirfRank: college.rankings?.nirfRank || 1,
-      naacGrade: college.rankings?.naacGrade || "A++",
-      rating: college.rating || 4.8,
-      reviewsCount: college.reviewsCount || 120,
-      avgPackage: college.placements?.avgPackage || "₹18.5 LPA",
-      highestPackage: college.placements?.highestDomestic || "₹1.50 Cr PA",
-      totalFees: college.coursesOffered?.[0]?.fee || "₹2.5 Lakhs/year",
-      feesPeriod: "4 Years",
-      examAccepted: college.examAccepted?.length ? college.examAccepted : (college.admissions?.examAccepted || ["National Entrance"]),
-      placementPercent: college.placements?.placementRate || 95,
+      nirfRank,
+      naacGrade: resolveCleanText(college.rankings?.naacGrade) || resolveCleanText(college.naacGrade),
+      rating,
+      reviewsCount,
+      avgPackage,
+      highestPackage,
+      totalFees,
+      feesPeriod,
+      examAccepted: college.examAccepted?.length ? college.examAccepted : (college.admissions?.examAccepted || []),
+      placementPercent,
       facilities: college.facilities || [],
       coursesOffered: college.coursesOffered || [],
       admissions: college.admissions,

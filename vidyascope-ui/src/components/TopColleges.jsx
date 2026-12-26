@@ -14,6 +14,13 @@ import {
 import { motion, AnimatePresence } from 'framer-motion'
 import { publicApi } from '../api/publicApi'
 import { fadeInUp, staggerContainer } from '../utils/animations'
+import {
+  formatNirfBadge,
+  hasValidRating,
+  getPlacementPercent,
+  getCleanMetric,
+  formatFeesLabel,
+} from '../utils/collegeDisplay'
 
 const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
   const [featuredColleges, setFeaturedColleges] = useState([])
@@ -126,19 +133,25 @@ const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
                     {/* Top Floating Badges */}
                     <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-20">
                       <div className="flex items-center gap-2">
-                        <span className="px-3 py-1 rounded-xl bg-amber-500/90 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/25 backdrop-blur-md flex items-center gap-1.5 border border-amber-300/50">
-                          <Award className="h-3.5 w-3.5" />
-                          <span>NIRF #{activeCollege.nirfRank || selectedIndex + 1}</span>
-                        </span>
-                        <span className="px-3 py-1 rounded-xl bg-white/90 text-slate-900 font-bold text-xs shadow-md backdrop-blur-md border border-white/95">
-                          {activeCollege.ownership || 'Government'}
-                        </span>
+                        {formatNirfBadge(activeCollege.nirfRank) && (
+                          <span className="px-3 py-1 rounded-xl bg-amber-500/90 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/25 backdrop-blur-md flex items-center gap-1.5 border border-amber-300/50">
+                            <Award className="h-3.5 w-3.5" />
+                            <span>{formatNirfBadge(activeCollege.nirfRank)}</span>
+                          </span>
+                        )}
+                        {activeCollege.ownership && (
+                          <span className="px-3 py-1 rounded-xl bg-white/90 text-slate-900 font-bold text-xs shadow-md backdrop-blur-md border border-white/95">
+                            {activeCollege.ownership}
+                          </span>
+                        )}
                       </div>
 
-                      <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-950/70 border border-white/20 text-white text-xs font-bold backdrop-blur-md">
-                        <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                        <span>{activeCollege.rating || 4.8} Rating</span>
-                      </div>
+                      {hasValidRating(activeCollege) && (
+                        <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-950/70 border border-white/20 text-white text-xs font-bold backdrop-blur-md">
+                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                          <span>{activeCollege.rating} Rating</span>
+                        </div>
+                      )}
                     </div>
 
                     {/* Bottom Title on Image */}
@@ -173,35 +186,45 @@ const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
                         'Premier institution recognized for excellence in academic curriculum, audited placements, and state-of-the-art research infrastructure.'}
                     </p>
 
-                    {/* 3D Floating Stats Grid */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 bg-white/80 backdrop-blur-xl rounded-2xl border border-white/95 shadow-[0_8px_24px_rgba(3,60,141,0.06),inset_0_1.5px_2px_rgba(255,255,255,1)]">
-                      <div>
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                          Highest Package
-                        </span>
-                        <span className="text-base sm:text-lg font-black text-slate-900 mt-0.5 block">
-                          {activeCollege.highestPackage || '₹1.50 Cr PA'}
-                        </span>
-                      </div>
+                    {/* 3D Floating Stats Grid (only show real values) */}
+                    {(getCleanMetric(activeCollege.highestPackage) ||
+                      getCleanMetric(activeCollege.avgPackage) ||
+                      getCleanMetric(activeCollege.totalFees)) && (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 bg-white/80 backdrop-blur-xl rounded-2xl border border-white/95 shadow-[0_8px_24px_rgba(3,60,141,0.06),inset_0_1.5px_2px_rgba(255,255,255,1)]">
+                        {getCleanMetric(activeCollege.highestPackage) && (
+                          <div>
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                              Highest Package
+                            </span>
+                            <span className="text-base sm:text-lg font-black text-slate-900 mt-0.5 block">
+                              {getCleanMetric(activeCollege.highestPackage)}
+                            </span>
+                          </div>
+                        )}
 
-                      <div className="border-l border-slate-200/80 pl-3">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                          Avg Package
-                        </span>
-                        <span className="text-base sm:text-lg font-black text-emerald-600 mt-0.5 block">
-                          {activeCollege.avgPackage || '₹24.5 LPA'}
-                        </span>
-                      </div>
+                        {getCleanMetric(activeCollege.avgPackage) && (
+                          <div className={getCleanMetric(activeCollege.highestPackage) ? 'border-l border-slate-200/80 pl-3' : ''}>
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                              Avg Package
+                            </span>
+                            <span className="text-base sm:text-lg font-black text-emerald-600 mt-0.5 block">
+                              {getCleanMetric(activeCollege.avgPackage)}
+                            </span>
+                          </div>
+                        )}
 
-                      <div className="col-span-2 sm:col-span-1 border-t sm:border-t-0 sm:border-l border-slate-200/80 pt-2 sm:pt-0 sm:pl-3">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                          Annual Course Fees
-                        </span>
-                        <span className="text-base sm:text-lg font-black text-[#033C8D] mt-0.5 block">
-                          {activeCollege.totalFees || '₹2.5 L/yr'}
-                        </span>
+                        {getCleanMetric(activeCollege.totalFees) && (
+                          <div className="col-span-2 sm:col-span-1 border-t sm:border-t-0 sm:border-l border-slate-200/80 pt-2 sm:pt-0 sm:pl-3">
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                              {formatFeesLabel(activeCollege.feesPeriod)}
+                            </span>
+                            <span className="text-base sm:text-lg font-black text-[#033C8D] mt-0.5 block">
+                              {getCleanMetric(activeCollege.totalFees)}
+                            </span>
+                          </div>
+                        )}
                       </div>
-                    </div>
+                    )}
 
                     {/* Accreditations & Key Highlights Pills */}
                     <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
@@ -211,10 +234,12 @@ const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
                           <span>{activeCollege.naacGrade} Accredited</span>
                         </span>
                       )}
-                      <span className="px-3 py-1 rounded-xl bg-emerald-50/90 text-emerald-800 font-bold border border-emerald-200/60 flex items-center gap-1.5 shadow-2xs">
-                        <TrendingUp className="h-3.5 w-3.5 text-emerald-600" />
-                        <span>{activeCollege.placementPercent || 95}% Placement Rate</span>
-                      </span>
+                      {getPlacementPercent(activeCollege) > 0 && (
+                        <span className="px-3 py-1 rounded-xl bg-emerald-50/90 text-emerald-800 font-bold border border-emerald-200/60 flex items-center gap-1.5 shadow-2xs">
+                          <TrendingUp className="h-3.5 w-3.5 text-emerald-600" />
+                          <span>{getPlacementPercent(activeCollege)}% Placement Rate</span>
+                        </span>
+                      )}
                       {activeCollege.examAccepted && activeCollege.examAccepted.length > 0 && (
                         <span className="px-3 py-1 rounded-xl bg-slate-100/90 text-slate-700 font-semibold border border-slate-200/80">
                           Exams: {activeCollege.examAccepted.slice(0, 2).join(', ')}
@@ -254,7 +279,11 @@ const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
               <div className="space-y-3">
                 {featuredColleges.map((college, idx) => {
                   const isSelected = idx === selectedIndex
-                  const rankNumber = college.nirfRank || idx + 1
+                  const nirfLabel = formatNirfBadge(college.nirfRank)
+                  const isNumericRank = typeof college.nirfRank === 'number' && college.nirfRank > 0
+                  const badgeText = nirfLabel
+                    ? nirfLabel.replace(/^NIRF\s+/, '')
+                    : `${idx + 1}`
 
                   return (
                     <motion.div
@@ -269,17 +298,17 @@ const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
                     >
                       {/* Rank Medal / Badge */}
                       <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-xs flex-shrink-0 shadow-sm ${
-                          rankNumber === 1
+                        className={`min-w-9 h-9 px-1.5 rounded-xl flex items-center justify-center font-extrabold text-[11px] flex-shrink-0 shadow-sm ${
+                          isNumericRank && college.nirfRank === 1
                             ? 'bg-amber-500 text-slate-950 font-black'
-                            : rankNumber === 2
+                            : isNumericRank && college.nirfRank === 2
                             ? 'bg-slate-300 text-slate-800'
-                            : rankNumber === 3
+                            : isNumericRank && college.nirfRank === 3
                             ? 'bg-amber-700/80 text-white'
                             : 'bg-slate-100 text-slate-700'
                         }`}
                       >
-                        #{rankNumber}
+                        {badgeText}
                       </div>
 
                       {/* Small Thumbnail */}
