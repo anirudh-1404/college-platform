@@ -233,6 +233,7 @@ const ExploreStreams = ({ onSelectStream, onNavigateListing, onSelectCollege }) 
   }
 
   const visibleStreams = activeStreams.slice(0, MAX_VISIBLE_STREAMS)
+  const remainingStreams = activeStreams.slice(MAX_VISIBLE_STREAMS)
   const activeFilterLabel =
     activeFilter === 'all' ? 'All' : formatStreamTitle(activeFilter)
 
@@ -329,14 +330,12 @@ const ExploreStreams = ({ onSelectStream, onNavigateListing, onSelectCollege }) 
                 >
                   <IconComponent
                     className={`h-6 w-6 mb-1.5 transition-transform duration-200 group-hover:-translate-y-0.5 ${
-                      isActive
-                        ? 'text-white'
-                        : 'text-[#1E3A5F] group-hover:text-[#033C8D]'
+                      isActive ? 'text-white' : stream.color
                     }`}
-                    strokeWidth={1.75}
+                    strokeWidth={1.9}
                   />
                   <span
-                    className={`text-[13px] font-bold leading-tight line-clamp-1 w-full px-1 ${
+                    className={`text-[12.5px] font-bold leading-tight line-clamp-1 w-full px-1 ${
                       isActive
                         ? 'text-white'
                         : 'text-[#1E293B] group-hover:text-[#033C8D]'
@@ -360,61 +359,61 @@ const ExploreStreams = ({ onSelectStream, onNavigateListing, onSelectCollege }) 
               )
             })}
 
-            {/* 3. More Categories Dropdown Trigger Tile */}
-            <button
-              type="button"
-              onClick={() => setIsMoreOpen((prev) => !prev)}
-              aria-expanded={isMoreOpen}
-              className={`relative overflow-hidden flex-1 min-w-[138px] max-w-[175px] h-[106px] px-3 py-3.5 rounded-xl bg-white transition-all duration-200 flex flex-col items-center justify-center text-center cursor-pointer group ${
-                isMoreOpen
-                  ? 'border-2 border-[#033C8D] shadow-[0_12px_28px_-8px_rgba(3,60,141,0.22)]'
-                  : 'border border-slate-200/85 hover:border-[#033C8D]/40 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] hover:shadow-[0_10px_24px_-8px_rgba(3,60,141,0.18)]'
-              }`}
-            >
-              <LayoutGrid
-                className={`h-6 w-6 mb-1.5 transition-transform duration-200 group-hover:-translate-y-0.5 ${
-                  isMoreOpen ? 'text-[#033C8D]' : 'text-[#1E3A5F] group-hover:text-[#033C8D]'
-                }`}
-                strokeWidth={1.75}
-              />
-              <span
-                className={`text-[13px] font-bold leading-tight ${
-                  isMoreOpen ? 'text-[#033C8D]' : 'text-[#1E293B] group-hover:text-[#033C8D]'
+            {/* 3. More Categories Dropdown Trigger Tile (only when extra categories exist) */}
+            {remainingStreams.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setIsMoreOpen((prev) => !prev)}
+                aria-expanded={isMoreOpen}
+                className={`relative overflow-hidden flex-1 min-w-[138px] max-w-[175px] h-[106px] px-3 py-3.5 rounded-xl bg-white transition-all duration-200 flex flex-col items-center justify-center text-center cursor-pointer group ${
+                  isMoreOpen
+                    ? 'border-2 border-[#033C8D] shadow-[0_12px_28px_-8px_rgba(3,60,141,0.22)]'
+                    : 'border border-slate-200/85 hover:border-[#033C8D]/40 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] hover:shadow-[0_10px_24px_-8px_rgba(3,60,141,0.18)]'
                 }`}
               >
-                More Categories
-              </span>
-              {isMoreOpen ? (
-                <ChevronUp className="h-4 w-4 text-[#033C8D] mt-1" />
-              ) : (
-                <ChevronDown className="h-4 w-4 text-slate-500 group-hover:text-[#033C8D] mt-1" />
-              )}
-              <span
-                className={`absolute bottom-0 left-0 right-0 h-[3px] bg-[#F59E0B] transition-transform duration-200 origin-center ${
-                  isMoreOpen ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
-                }`}
-              />
-            </button>
+                <LayoutGrid
+                  className="h-6 w-6 mb-1.5 text-[#033C8D] transition-transform duration-200 group-hover:-translate-y-0.5"
+                  strokeWidth={1.9}
+                />
+                <span
+                  className={`text-[12.5px] font-bold leading-tight ${
+                    isMoreOpen ? 'text-[#033C8D]' : 'text-[#1E293B] group-hover:text-[#033C8D]'
+                  }`}
+                >
+                  More Categories
+                </span>
+                {isMoreOpen ? (
+                  <ChevronUp className="h-4 w-4 text-[#033C8D] mt-1" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 text-slate-500 group-hover:text-[#033C8D] mt-1" />
+                )}
+                <span
+                  className={`absolute bottom-0 left-0 right-0 h-[3px] bg-[#F59E0B] transition-transform duration-200 origin-center ${
+                    isMoreOpen ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                  }`}
+                />
+              </button>
+            )}
           </motion.div>
 
-          {/* Floating Popover Dropdown: All Categories */}
+          {/* Floating Popover Dropdown: Only Remaining (Non-Repeated) Categories */}
           <AnimatePresence>
-            {isMoreOpen && (
+            {isMoreOpen && remainingStreams.length > 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 10, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.98 }}
                 transition={{ duration: 0.18 }}
-                className="relative sm:absolute sm:right-0 sm:top-full mt-3 w-full lg:w-[860px] max-w-full bg-white rounded-2xl border border-slate-200/90 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] p-5 z-40"
+                className="relative sm:absolute sm:right-0 sm:top-full mt-3 w-full sm:w-[560px] lg:w-[680px] max-w-full bg-white rounded-2xl border border-slate-200/90 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] p-5 z-40"
               >
                 {/* Popover Header */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-slate-100">
                   <div className="flex items-center gap-2">
                     <span className="text-sm sm:text-base font-extrabold text-[#0F172A]">
-                      All
+                      More
                     </span>
                     <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-extrabold tabular-nums">
-                      {activeStreams.length}
+                      {remainingStreams.length}
                     </span>
                     <span className="text-sm sm:text-base font-extrabold text-[#0F172A]">
                       Categories
@@ -431,9 +430,9 @@ const ExploreStreams = ({ onSelectStream, onNavigateListing, onSelectCollege }) 
                   </button>
                 </div>
 
-                {/* 4-Column Category Grid -> Click jumps to College Listing Page with filter */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
-                  {activeStreams.map((stream) => {
+                {/* Remaining Categories Grid -> Click jumps to College Listing Page with filter */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                  {remainingStreams.map((stream) => {
                     const IconComponent = stream.icon
                     return (
                       <button
@@ -532,7 +531,9 @@ const ExploreStreams = ({ onSelectStream, onNavigateListing, onSelectCollege }) 
                     <span className="inline-flex items-center gap-1 font-semibold text-slate-700 truncate">
                       <Award className="h-3.5 w-3.5 text-[#F59E0B] shrink-0" />
                       <span className="truncate">
-                        {college.naacGrade ? `NAAC ${college.naacGrade}` : college.ownership || 'Verified'}
+                        {college.naacGrade && !/not\s*confirmed|n\/?a|none/i.test(college.naacGrade)
+                          ? `NAAC ${college.naacGrade}`
+                          : college.ownership || 'Verified'}
                       </span>
                     </span>
                     <span className="inline-flex items-center gap-0.5 font-bold text-[#033C8D] shrink-0">
