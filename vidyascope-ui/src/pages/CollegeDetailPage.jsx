@@ -45,16 +45,29 @@ const CollegeDetailPage = ({
     setHeroSlideIndex(0)
   }, [effectiveCollegeId])
 
-  // Memoized, deduplicated normalized gallery items array (main image first, then gallery)
+  // Memoized, canonically deduplicated gallery items array (main image first, then gallery)
   const galleryList = useMemo(() => {
     if (!college) return []
     const items = []
-    const seen = new Set()
+    const seenKeys = new Set()
+
+    const getCanonicalImageKey = (rawUrl) => {
+      const clean = String(rawUrl || '').trim().split(/[?#]/)[0]
+      if (!clean) return ''
+      // Cloudinary URLs: strip transformations and version segments so same public_id deduplicates
+      const cloudMatch = clean.match(/\/image\/upload\/(?:[^/]+\/)*?(?:v\d+\/)?(.+)$/i)
+      if (cloudMatch && cloudMatch[1]) {
+        return `cloudinary:${cloudMatch[1].toLowerCase()}`
+      }
+      return clean.toLowerCase()
+    }
 
     const pushUnique = (url, caption, category = 'Campus') => {
       const cleanUrl = typeof url === 'string' ? url.trim() : ''
-      if (!cleanUrl || seen.has(cleanUrl)) return
-      seen.add(cleanUrl)
+      if (!cleanUrl) return
+      const key = getCanonicalImageKey(cleanUrl)
+      if (!key || seenKeys.has(key)) return
+      seenKeys.add(key)
       items.push({ url: cleanUrl, caption, category })
     }
 
