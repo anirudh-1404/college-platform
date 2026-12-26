@@ -38,40 +38,62 @@ const CollegeDetailPage = ({
   const [college, setCollege] = useState(null)
   const [loading, setLoading] = useState(true)
   const [lightboxIndex, setLightboxIndex] = useState(null)
+  const [heroSlideIndex, setHeroSlideIndex] = useState(0)
 
-  // Memoized, normalized gallery items array
+  // Reset hero slider when navigating to a different college
+  useEffect(() => {
+    setHeroSlideIndex(0)
+  }, [effectiveCollegeId])
+
+  // Memoized, deduplicated normalized gallery items array (main image first, then gallery)
   const galleryList = useMemo(() => {
     if (!college) return []
     const items = []
+    const seen = new Set()
+
+    const pushUnique = (url, caption, category = 'Campus') => {
+      const cleanUrl = typeof url === 'string' ? url.trim() : ''
+      if (!cleanUrl || seen.has(cleanUrl)) return
+      seen.add(cleanUrl)
+      items.push({ url: cleanUrl, caption, category })
+    }
+
+    if (college.image) {
+      pushUnique(college.image, `${college.name || 'Campus'} - Main Campus`, 'Main Campus')
+    }
 
     if (Array.isArray(college.gallery) && college.gallery.length > 0) {
       college.gallery.forEach((item, idx) => {
         if (typeof item === 'string' && item.trim()) {
-          items.push({
-            url: item.trim(),
-            caption: `${college.name || 'Campus'} - Photo ${idx + 1}`,
-            category: 'Campus',
-          })
+          pushUnique(item, `${college.name || 'Campus'} - Photo ${idx + 1}`, 'Campus')
         } else if (item && typeof item === 'object' && (item.url || item.src)) {
-          items.push({
-            url: (item.url || item.src).trim(),
-            caption: item.caption || item.title || `${college.name || 'Campus'} - Photo ${idx + 1}`,
-            category: item.category || 'Campus',
-          })
+          pushUnique(
+            item.url || item.src,
+            item.caption || item.title || `${college.name || 'Campus'} - Photo ${idx + 1}`,
+            item.category || 'Campus'
+          )
         }
-      })
-    }
-
-    if (items.length === 0 && college.image) {
-      items.push({
-        url: college.image,
-        caption: `${college.name || 'Campus'} - Main Campus Banner`,
-        category: 'Campus',
       })
     }
 
     return items
   }, [college])
+
+  // Max 3 images in the top Hero Carousel; remaining images go into Campus Gallery tab
+  const heroImages = useMemo(() => galleryList.slice(0, 3), [galleryList])
+  const campusGalleryImages = useMemo(() => galleryList.slice(3), [galleryList])
+
+  const handleHeroPrev = (e) => {
+    if (e) e.stopPropagation()
+    if (heroImages.length <= 1) return
+    setHeroSlideIndex((prev) => (prev === 0 ? heroImages.length - 1 : prev - 1))
+  }
+
+  const handleHeroNext = (e) => {
+    if (e) e.stopPropagation()
+    if (heroImages.length <= 1) return
+    setHeroSlideIndex((prev) => (prev === heroImages.length - 1 ? 0 : prev + 1))
+  }
 
   const handlePrevImage = (e) => {
     if (e) e.stopPropagation()
@@ -313,186 +335,248 @@ const CollegeDetailPage = ({
         </div>
       </div>
 
-      {/* LinkedIn-style Hero Banner & Header */}
+      {/* Split Hero Showcase (Left: Full-Fill 3-Image Carousel, Right: College Info & Actions) */}
       <div className="bg-white border-b border-border-color">
-        
-        {/* Wide Background Banner with 100% Full Uncut Ambient Showcase */}
-        <div className="relative h-64 sm:h-80 md:h-96 lg:h-[440px] w-full overflow-hidden bg-slate-950 flex items-center justify-center">
-          {/* Layer 1: Ambient Blurred Backdrop (Full edge-to-edge color fill matching image) */}
-          <img
-            src={
-              college.image ||
-              (Array.isArray(college.gallery) && college.gallery.length > 0
-                ? (typeof college.gallery[0] === 'string' ? college.gallery[0] : college.gallery[0]?.url)
-                : 'https://images.unsplash.com/photo-1562774053-701939374585?w=1600&auto=format&fit=crop&q=80')
-            }
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover filter blur-3xl opacity-50 scale-125 pointer-events-none select-none"
-          />
-          {/* Subtle gradient vignette to blend nicely */}
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-black/20 pointer-events-none" />
-
-          {/* Layer 2: 100% Full Uncut Photo (ZERO CROP - 100% of the image is shown without any cut!) */}
-          <img
-            src={
-              college.image ||
-              (Array.isArray(college.gallery) && college.gallery.length > 0
-                ? (typeof college.gallery[0] === 'string' ? college.gallery[0] : college.gallery[0]?.url)
-                : 'https://images.unsplash.com/photo-1562774053-701939374585?w=1600&auto=format&fit=crop&q=80')
-            }
-            alt={`${college.name} Campus Banner`}
-            className="relative z-10 max-h-full max-w-full object-contain mx-auto drop-shadow-2xl"
-          />
-
-          {/* Top-Right Badge Overlay on Banner */}
-          <div className="absolute top-4 right-4 sm:top-6 sm:right-8 flex items-center gap-2 z-20">
-            <span className="px-3 py-1 rounded-full bg-slate-900/75 backdrop-blur-md text-white text-xs font-bold uppercase tracking-wider border border-white/20 shadow-sm">
-              {college.stream || 'Engineering'}
-            </span>
-            {college.ownership && (
-              <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-semibold border border-white/30 shadow-sm">
-                {college.ownership}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Profile Content (White Card Area) */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 sm:pb-8">
-          
-          {/* Row 1: Circular Avatar (Overlapping Banner) + Action Buttons */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-14 sm:-mt-18 md:-mt-22 mb-4">
-            
-            {/* Circular Logo Avatar (LinkedIn style) */}
-            <div className="relative w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full border-4 border-white shadow-xl bg-white overflow-hidden flex-shrink-0 z-10 flex items-center justify-center">
-              {college.logo ? (
-                <img
-                  src={college.logo}
-                  alt={`${college.name} Logo`}
-                  className="w-full h-full object-cover"
-                />
-              ) : college.image ? (
-                <img
-                  src={college.image}
-                  alt={`${college.name} Logo`}
-                  className="w-full h-full object-cover"
-                />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+            {/* Left 7 Columns: Clean Full-Fill Hero Image Carousel (Max 3 Images, Zero Black Sidebars) */}
+            <div className="lg:col-span-7 relative h-64 sm:h-80 lg:h-[360px] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-md group">
+              {heroImages.length > 0 ? (
+                <>
+                  <img
+                    src={heroImages[heroSlideIndex]?.url || heroImages[0].url}
+                    alt={heroImages[heroSlideIndex]?.caption || `${college.name} Campus`}
+                    onClick={() => setLightboxIndex(heroSlideIndex)}
+                    className="w-full h-full object-cover cursor-pointer transition-transform duration-500 group-hover:scale-[1.02]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-black/15 pointer-events-none" />
+                </>
               ) : (
-                <div className="w-full h-full bg-gradient-to-br from-[#033C8D] to-indigo-900 flex items-center justify-center text-white text-2xl font-bold uppercase">
-                  {(college.shortName || college.name || 'VS').slice(0, 4)}
+                <div className="w-full h-full bg-gradient-to-br from-[#033C8D] to-indigo-900 flex flex-col items-center justify-center text-white/90">
+                  <GraduationCap className="h-12 w-12 mb-2 opacity-80" />
+                  <span className="text-sm font-semibold">{college.name}</span>
+                </div>
+              )}
+
+              {/* Top Badges & Fullscreen Button */}
+              <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 z-20 pointer-events-none">
+                <div className="flex items-center gap-1.5">
+                  {college.stream && (
+                    <span className="px-2.5 py-1 rounded-full bg-slate-900/75 backdrop-blur-md text-white text-[11px] font-bold uppercase tracking-wider border border-white/20">
+                      {college.stream}
+                    </span>
+                  )}
+                </div>
+                {heroImages.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIndex(heroSlideIndex)}
+                    className="pointer-events-auto w-8 h-8 rounded-full bg-slate-900/65 hover:bg-slate-900/90 text-white backdrop-blur-md border border-white/20 flex items-center justify-center transition cursor-pointer"
+                    title="View full-screen"
+                  >
+                    <Maximize2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {/* Left / Right Carousel Navigators (Shown when 2–3 hero images exist) */}
+              {heroImages.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleHeroPrev}
+                    aria-label="Previous campus photo"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white text-slate-900 shadow-lg flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleHeroNext}
+                    aria-label="Next campus photo"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white text-slate-900 shadow-lg flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </>
+              )}
+
+              {/* Bottom Slide Counter & Dots */}
+              {heroImages.length > 0 && (
+                <div className="absolute bottom-3 left-3.5 right-3.5 z-20 flex items-center justify-between gap-2">
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-950/65 backdrop-blur-md text-white text-xs font-semibold border border-white/15 truncate max-w-[70%]">
+                    {heroImages.length > 1
+                      ? `${heroSlideIndex + 1} / ${heroImages.length} • ${heroImages[heroSlideIndex]?.caption || college.name}`
+                      : heroImages[0]?.caption || college.name}
+                  </span>
+
+                  {heroImages.length > 1 && (
+                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-950/55 backdrop-blur-md">
+                      {heroImages.map((_, idx) => (
+                        <button
+                          type="button"
+                          key={idx}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setHeroSlideIndex(idx)
+                          }}
+                          aria-label={`Show slide ${idx + 1}`}
+                          className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                            idx === heroSlideIndex
+                              ? 'w-5 bg-white'
+                              : 'w-1.5 bg-white/50 hover:bg-white/80'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
 
-            {/* Right Action Buttons (Cleanly positioned inside white area) */}
-            <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-end pt-2 sm:pt-0">
-              <button
-                type="button"
-                onClick={() => onToggleShortlist && onToggleShortlist(college?.id || college?._id || effectiveCollegeId)}
-                className={`btn btn-sm ${
-                  effectiveIsShortlisted
-                    ? 'bg-rose-50 border-rose-300 text-rose-600 font-bold'
-                    : 'btn-outline bg-white hover:bg-slate-50'
-                } shadow-2xs cursor-pointer`}
-              >
-                <Heart className={`h-3.5 w-3.5 ${effectiveIsShortlisted ? 'fill-rose-500 text-rose-500' : ''}`} />
-                <span>{effectiveIsShortlisted ? 'Saved' : 'Save'}</span>
-              </button>
+            {/* Right 5 Columns: College Logo, Badges, Title, Location & Actions */}
+            <div className="lg:col-span-5 flex flex-col justify-between gap-5">
+              <div className="space-y-3.5">
+                {/* Logo + Key Badges */}
+                <div className="flex items-start gap-3.5">
+                  <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl border border-slate-200 shadow-sm bg-white overflow-hidden flex-shrink-0 flex items-center justify-center p-1.5">
+                    {college.logo ? (
+                      <img
+                        src={college.logo}
+                        alt={`${college.name} Logo`}
+                        className="w-full h-full object-contain"
+                      />
+                    ) : (
+                      <div className="w-full h-full rounded-xl bg-gradient-to-br from-[#033C8D] to-indigo-900 flex items-center justify-center text-white text-sm font-bold uppercase">
+                        {(college.shortName || college.name || 'VS').slice(0, 4)}
+                      </div>
+                    )}
+                  </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  if (onToggleCompare) {
-                    onToggleCompare(
-                      college || {
-                        id: effectiveCollegeId,
-                        name: effectiveCollegeId.replace(/-/g, ' ').toUpperCase(),
-                        shortName: effectiveCollegeId.replace(/-/g, ' ').toUpperCase(),
-                      }
-                    )
-                  }
-                }}
-                className={`btn btn-sm ${
-                  effectiveIsCompared
-                    ? 'bg-[#EBF2FA] text-[#033C8D] border-[#033C8D]/40 font-bold shadow-2xs'
-                    : 'btn-outline bg-white hover:bg-slate-50'
-                } shadow-2xs cursor-pointer`}
-              >
-                <Scale className="h-3.5 w-3.5" />
-                <span>{effectiveIsCompared ? 'Comparing' : 'Compare'}</span>
-              </button>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                    {formatNirfBadge(college.nirfRank) && (
+                      <span className="px-2.5 py-0.5 rounded-md bg-brand-primary text-white text-[11px] font-bold uppercase shadow-2xs">
+                        {formatNirfBadge(college.nirfRank)}
+                      </span>
+                    )}
+                    {college.ownership && (
+                      <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-text-secondary text-[11px] font-semibold border border-slate-200">
+                        {college.ownership}
+                      </span>
+                    )}
+                    {college.establishmentYear && (
+                      <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200">
+                        Est. {college.establishmentYear}
+                      </span>
+                    )}
+                    {college.views !== undefined && (
+                      <span className="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-semibold border border-indigo-200/80 flex items-center gap-1">
+                        <Eye className="h-3 w-3 text-indigo-600" />
+                        <span>{(college.views || 0).toLocaleString()} Views</span>
+                      </span>
+                    )}
+                    {college.naacGrade && !/not\s*confirmed|n\/?a|none/i.test(college.naacGrade) && (
+                      <span className="px-2.5 py-0.5 rounded-md bg-purple-50 text-purple-700 text-[11px] font-semibold border border-purple-200">
+                        NAAC {college.naacGrade}
+                      </span>
+                    )}
+                  </div>
+                </div>
 
-              <button
-                onClick={() => {
-                  if (onOpenCounseling) {
-                    onOpenCounseling({
-                      title: `Free Counseling for ${college.name}`,
-                      collegeName: college.name,
-                      collegeId: college.slug || college._id || college.id,
-                      stream: college.stream || 'engineering',
-                      source: 'college_detail_page',
-                    })
-                  }
-                }}
-                className="btn btn-primary btn-md text-xs font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
-              >
-                <span>Get Free Counseling</span>
-              </button>
+                {/* College Name */}
+                <h1 className="font-serif text-2xl sm:text-3xl font-bold text-text-primary tracking-tight leading-snug">
+                  {college.name}
+                </h1>
+
+                {/* Location & Institutional Metadata */}
+                <p className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-text-light font-medium">
+                  <MapPin className="h-3.5 w-3.5 text-brand-primary flex-shrink-0" />
+                  <span>{college.location}</span>
+                  {college.campusArea && (
+                    <>
+                      <span>•</span>
+                      <span>Campus: {college.campusArea}</span>
+                    </>
+                  )}
+                  {college.affiliation && (
+                    <>
+                      <span>•</span>
+                      <span className="text-text-secondary">{college.affiliation}</span>
+                    </>
+                  )}
+                </p>
+
+                {/* Jump to Campus Gallery Pill when extra (>3) photos exist */}
+                {campusGalleryImages.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('gallery')}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#033C8D] bg-blue-50 hover:bg-blue-100/80 px-3 py-1.5 rounded-lg border border-blue-200/70 transition cursor-pointer"
+                  >
+                    <span>
+                      +{campusGalleryImages.length} more {campusGalleryImages.length === 1 ? 'photo' : 'photos'} in Campus Gallery
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100">
+                <button
+                  onClick={() => {
+                    if (onOpenCounseling) {
+                      onOpenCounseling({
+                        title: `Free Counseling for ${college.name}`,
+                        collegeName: college.name,
+                        collegeId: college.slug || college._id || college.id,
+                        stream: college.stream || 'engineering',
+                        source: 'college_detail_page',
+                      })
+                    }
+                  }}
+                  className="btn btn-primary btn-md flex-1 min-w-[160px] text-xs font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
+                >
+                  <span>Get Free Counseling</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onToggleShortlist && onToggleShortlist(college?.id || college?._id || effectiveCollegeId)}
+                  className={`btn btn-sm ${
+                    effectiveIsShortlisted
+                      ? 'bg-rose-50 border-rose-300 text-rose-600 font-bold'
+                      : 'btn-outline bg-white hover:bg-slate-50'
+                  } shadow-2xs cursor-pointer`}
+                >
+                  <Heart className={`h-3.5 w-3.5 ${effectiveIsShortlisted ? 'fill-rose-500 text-rose-500' : ''}`} />
+                  <span>{effectiveIsShortlisted ? 'Saved' : 'Save'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onToggleCompare) {
+                      onToggleCompare(
+                        college || {
+                          id: effectiveCollegeId,
+                          name: effectiveCollegeId.replace(/-/g, ' ').toUpperCase(),
+                          shortName: effectiveCollegeId.replace(/-/g, ' ').toUpperCase(),
+                        }
+                      )
+                    }
+                  }}
+                  className={`btn btn-sm ${
+                    effectiveIsCompared
+                      ? 'bg-[#EBF2FA] text-[#033C8D] border-[#033C8D]/40 font-bold shadow-2xs'
+                      : 'btn-outline bg-white hover:bg-slate-50'
+                  } shadow-2xs cursor-pointer`}
+                >
+                  <Scale className="h-3.5 w-3.5" />
+                  <span>{effectiveIsCompared ? 'Comparing' : 'Compare'}</span>
+                </button>
+              </div>
             </div>
-          </div>
-
-          {/* Row 2: Title, Badges & Institutional Details (100% inside white card, no collision) */}
-          <div className="space-y-2 mb-6">
-            <div className="flex flex-wrap items-center gap-2">
-              {formatNirfBadge(college.nirfRank) && (
-                <span className="px-2.5 py-0.5 rounded-md bg-brand-primary text-white text-[11px] font-bold uppercase shadow-2xs">
-                  {formatNirfBadge(college.nirfRank)}
-                </span>
-              )}
-              {college.ownership && (
-                <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-text-secondary text-[11px] font-semibold border border-slate-200">
-                  {college.ownership}
-                </span>
-              )}
-              {college.establishmentYear && (
-                <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200">
-                  Est. {college.establishmentYear}
-                </span>
-              )}
-              {college.views !== undefined && (
-                <span className="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-semibold border border-indigo-200/80 flex items-center gap-1">
-                  <Eye className="h-3 w-3 text-indigo-600" />
-                  <span>{(college.views || 0).toLocaleString()} Views</span>
-                </span>
-              )}
-              {college.naacGrade && (
-                <span className="px-2.5 py-0.5 rounded-md bg-purple-50 text-purple-700 text-[11px] font-semibold border border-purple-200">
-                  NAAC {college.naacGrade}
-                </span>
-              )}
-            </div>
-
-            <h1 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-text-primary tracking-tight">
-              {college.name}
-            </h1>
-
-            <p className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-text-light font-medium">
-              <MapPin className="h-3.5 w-3.5 text-brand-primary flex-shrink-0" />
-              <span>{college.location}</span>
-              {college.campusArea && (
-                <>
-                  <span>•</span>
-                  <span>Campus: {college.campusArea}</span>
-                </>
-              )}
-              {college.affiliation && (
-                <>
-                  <span>•</span>
-                  <span className="text-text-secondary">{college.affiliation}</span>
-                </>
-              )}
-            </p>
           </div>
 
           {/* Quick Metrics Bar (only render metrics with real data) */}
@@ -1082,7 +1166,7 @@ const CollegeDetailPage = ({
             )}
 
 
-            {/* 7. GALLERY TAB */}
+            {/* 7. GALLERY TAB (Shows images beyond the top 3 hero showcase photos) */}
             {activeTab === 'gallery' && (
               <div className="bg-white border border-slate-200/90 rounded-2xl p-6 space-y-4 shadow-card">
                 <div className="flex items-center justify-between">
@@ -1091,25 +1175,25 @@ const CollegeDetailPage = ({
                       Campus & Hostel Photos
                     </h2>
                     <p className="text-xs text-text-secondary mt-0.5">
-                      Click any photo to open full-screen preview with previous and next navigation.
+                      Additional campus photos beyond the top {heroImages.length} showcase {heroImages.length === 1 ? 'image' : 'images'}. Click any photo for full-screen view.
                     </p>
                   </div>
                   <span className="text-xs font-bold text-brand-primary bg-brand-accent/50 px-3 py-1 rounded-full border border-brand-primary/20">
-                    {galleryList.length} {galleryList.length === 1 ? 'Photo' : 'Photos'}
+                    {campusGalleryImages.length} {campusGalleryImages.length === 1 ? 'Photo' : 'Photos'}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  {galleryList.map((item, idx) => (
+                  {campusGalleryImages.map((item, idx) => (
                     <div
-                      key={idx}
-                      onClick={() => setLightboxIndex(idx)}
+                      key={item.url}
+                      onClick={() => setLightboxIndex(idx + 3)}
                       className="group relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 h-44 sm:h-52 cursor-pointer transition-all duration-300 hover:shadow-lg hover:border-brand-primary"
                       title="Click to view full photo"
                     >
                       <img
                         src={item.url}
-                        alt={item.caption || `Campus Photo ${idx + 1}`}
+                        alt={item.caption || `Campus Photo ${idx + 4}`}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                         loading="lazy"
                       />
@@ -1143,10 +1227,23 @@ const CollegeDetailPage = ({
                     </div>
                   ))}
 
-                  {galleryList.length === 0 && (
-                    <div className="col-span-full py-16 text-center text-slate-400 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-                      <p className="text-sm font-medium">No campus photography uploaded yet.</p>
-                      <p className="text-xs text-slate-400 mt-1">Photos will appear here once published by the college administration.</p>
+                  {campusGalleryImages.length === 0 && (
+                    <div className="col-span-full py-12 text-center text-slate-500 border border-dashed border-slate-200 rounded-xl bg-slate-50/50 space-y-2">
+                      <p className="text-sm font-semibold text-slate-700">
+                        {heroImages.length > 0
+                          ? `All ${heroImages.length} campus ${heroImages.length === 1 ? 'photo is' : 'photos are'} featured in the top showcase slider.`
+                          : 'No campus photography uploaded yet.'}
+                      </p>
+                      {heroImages.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setLightboxIndex(0)}
+                          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#033C8D] text-white text-xs font-bold hover:bg-[#022F70] transition cursor-pointer"
+                        >
+                          <Maximize2 className="h-3.5 w-3.5" />
+                          <span>Open Showcase Photos Full-Screen</span>
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
