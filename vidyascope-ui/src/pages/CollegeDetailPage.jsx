@@ -335,21 +335,21 @@ const CollegeDetailPage = ({
         </div>
       </div>
 
-      {/* Split Hero Showcase (Left: Full-Fill 3-Image Carousel, Right: College Info & Actions) */}
+      {/* Split Hero Showcase (Left: Full-Fill 3-Image Carousel, Right: Compact College Info & Actions) */}
       <div className="bg-white border-b border-border-color">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-center">
             {/* Left 7 Columns: Clean Full-Fill Hero Image Carousel (Max 3 Images, Zero Black Sidebars) */}
-            <div className="lg:col-span-7 relative h-64 sm:h-80 lg:h-[360px] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-md group">
+            <div className="lg:col-span-7 relative h-56 sm:h-72 lg:h-[300px] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-sm group">
               {heroImages.length > 0 ? (
                 <>
                   <img
                     src={heroImages[heroSlideIndex]?.url || heroImages[0].url}
-                    alt={heroImages[heroSlideIndex]?.caption || `${college.name} Campus`}
+                    alt={`${college.name} Campus`}
                     onClick={() => setLightboxIndex(heroSlideIndex)}
                     className="w-full h-full object-cover cursor-pointer transition-transform duration-500 group-hover:scale-[1.02]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-black/15 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-black/10 pointer-events-none" />
                 </>
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-[#033C8D] to-indigo-900 flex flex-col items-center justify-center text-white/90">
@@ -359,7 +359,7 @@ const CollegeDetailPage = ({
               )}
 
               {/* Top Badges & Fullscreen Button */}
-              <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 z-20 pointer-events-none">
+              <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-20 pointer-events-none">
                 <div className="flex items-center gap-1.5">
                   {college.stream && (
                     <span className="px-2.5 py-1 rounded-full bg-slate-900/75 backdrop-blur-md text-white text-[11px] font-bold uppercase tracking-wider border border-white/20">
@@ -386,7 +386,7 @@ const CollegeDetailPage = ({
                     type="button"
                     onClick={handleHeroPrev}
                     aria-label="Previous campus photo"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white text-slate-900 shadow-lg flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-900 shadow-lg flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
@@ -394,135 +394,110 @@ const CollegeDetailPage = ({
                     type="button"
                     onClick={handleHeroNext}
                     aria-label="Next campus photo"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white text-slate-900 shadow-lg flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-900 shadow-lg flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
                 </>
               )}
 
-              {/* Bottom Slide Counter & Dots */}
-              {heroImages.length > 0 && (
-                <div className="absolute bottom-3 left-3.5 right-3.5 z-20 flex items-center justify-between gap-2">
-                  <span className="px-2.5 py-1 rounded-lg bg-slate-950/65 backdrop-blur-md text-white text-xs font-semibold border border-white/15 truncate max-w-[70%]">
-                    {heroImages.length > 1
-                      ? `${heroSlideIndex + 1} / ${heroImages.length} • ${heroImages[heroSlideIndex]?.caption || college.name}`
-                      : heroImages[0]?.caption || college.name}
-                  </span>
-
-                  {heroImages.length > 1 && (
-                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-950/55 backdrop-blur-md">
-                      {heroImages.map((_, idx) => (
-                        <button
-                          type="button"
-                          key={idx}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            setHeroSlideIndex(idx)
-                          }}
-                          aria-label={`Show slide ${idx + 1}`}
-                          className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                            idx === heroSlideIndex
-                              ? 'w-5 bg-white'
-                              : 'w-1.5 bg-white/50 hover:bg-white/80'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                  )}
+              {/* Bottom Centered Slide Dots Only (No caption/title overlay) */}
+              {heroImages.length > 1 && (
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-950/50 backdrop-blur-md">
+                  {heroImages.map((_, idx) => (
+                    <button
+                      type="button"
+                      key={idx}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setHeroSlideIndex(idx)
+                      }}
+                      aria-label={`Show slide ${idx + 1}`}
+                      className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                        idx === heroSlideIndex
+                          ? 'w-5 bg-white'
+                          : 'w-1.5 bg-white/50 hover:bg-white/80'
+                      }`}
+                    />
+                  ))}
                 </div>
               )}
             </div>
 
-            {/* Right 5 Columns: College Logo, Badges, Title, Location & Actions */}
-            <div className="lg:col-span-5 flex flex-col justify-between gap-5">
-              <div className="space-y-3.5">
-                {/* Logo + Key Badges */}
-                <div className="flex items-start gap-3.5">
-                  <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl border border-slate-200 shadow-sm bg-white overflow-hidden flex-shrink-0 flex items-center justify-center p-1.5">
-                    {college.logo ? (
-                      <img
-                        src={college.logo}
-                        alt={`${college.name} Logo`}
-                        className="w-full h-full object-contain"
-                      />
-                    ) : (
-                      <div className="w-full h-full rounded-xl bg-gradient-to-br from-[#033C8D] to-indigo-900 flex items-center justify-center text-white text-sm font-bold uppercase">
-                        {(college.shortName || college.name || 'VS').slice(0, 4)}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                    {formatNirfBadge(college.nirfRank) && (
-                      <span className="px-2.5 py-0.5 rounded-md bg-brand-primary text-white text-[11px] font-bold uppercase shadow-2xs">
-                        {formatNirfBadge(college.nirfRank)}
-                      </span>
-                    )}
-                    {college.ownership && (
-                      <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-text-secondary text-[11px] font-semibold border border-slate-200">
-                        {college.ownership}
-                      </span>
-                    )}
-                    {college.establishmentYear && (
-                      <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200">
-                        Est. {college.establishmentYear}
-                      </span>
-                    )}
-                    {college.views !== undefined && (
-                      <span className="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-semibold border border-indigo-200/80 flex items-center gap-1">
-                        <Eye className="h-3 w-3 text-indigo-600" />
-                        <span>{(college.views || 0).toLocaleString()} Views</span>
-                      </span>
-                    )}
-                    {college.naacGrade && !/not\s*confirmed|n\/?a|none/i.test(college.naacGrade) && (
-                      <span className="px-2.5 py-0.5 rounded-md bg-purple-50 text-purple-700 text-[11px] font-semibold border border-purple-200">
-                        NAAC {college.naacGrade}
-                      </span>
-                    )}
-                  </div>
+            {/* Right 5 Columns: Compact College Logo, Badges, Title, Location & Actions */}
+            <div className="lg:col-span-5 flex flex-col justify-center gap-3.5">
+              {/* Logo + Key Badges */}
+              <div className="flex items-center gap-3">
+                <div className="w-14 h-14 rounded-2xl border border-slate-200 shadow-2xs bg-white overflow-hidden flex-shrink-0 flex items-center justify-center p-1.5">
+                  {college.logo ? (
+                    <img
+                      src={college.logo}
+                      alt={`${college.name} Logo`}
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <div className="w-full h-full rounded-xl bg-gradient-to-br from-[#033C8D] to-indigo-900 flex items-center justify-center text-white text-xs font-bold uppercase">
+                      {(college.shortName || college.name || 'VS').slice(0, 4)}
+                    </div>
+                  )}
                 </div>
 
-                {/* College Name */}
-                <h1 className="font-serif text-2xl sm:text-3xl font-bold text-text-primary tracking-tight leading-snug">
-                  {college.name}
-                </h1>
-
-                {/* Location & Institutional Metadata */}
-                <p className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-text-light font-medium">
-                  <MapPin className="h-3.5 w-3.5 text-brand-primary flex-shrink-0" />
-                  <span>{college.location}</span>
-                  {college.campusArea && (
-                    <>
-                      <span>•</span>
-                      <span>Campus: {college.campusArea}</span>
-                    </>
-                  )}
-                  {college.affiliation && (
-                    <>
-                      <span>•</span>
-                      <span className="text-text-secondary">{college.affiliation}</span>
-                    </>
-                  )}
-                </p>
-
-                {/* Jump to Campus Gallery Pill when extra (>3) photos exist */}
-                {campusGalleryImages.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('gallery')}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#033C8D] bg-blue-50 hover:bg-blue-100/80 px-3 py-1.5 rounded-lg border border-blue-200/70 transition cursor-pointer"
-                  >
-                    <span>
-                      +{campusGalleryImages.length} more {campusGalleryImages.length === 1 ? 'photo' : 'photos'} in Campus Gallery
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {formatNirfBadge(college.nirfRank) && (
+                    <span className="px-2.5 py-0.5 rounded-md bg-brand-primary text-white text-[11px] font-bold uppercase shadow-2xs">
+                      {formatNirfBadge(college.nirfRank)}
                     </span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                )}
+                  )}
+                  {college.ownership && (
+                    <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-text-secondary text-[11px] font-semibold border border-slate-200">
+                      {college.ownership}
+                    </span>
+                  )}
+                  {college.establishmentYear && (
+                    <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200">
+                      Est. {college.establishmentYear}
+                    </span>
+                  )}
+                  {getCleanMetric(college.naacGrade) && (
+                    <span className="px-2.5 py-0.5 rounded-md bg-purple-50 text-purple-700 text-[11px] font-semibold border border-purple-200">
+                      NAAC {getCleanMetric(college.naacGrade)}
+                    </span>
+                  )}
+                </div>
               </div>
 
+              {/* College Name */}
+              <h1 className="font-serif text-2xl sm:text-[28px] font-bold text-text-primary tracking-tight leading-tight">
+                {college.name}
+              </h1>
+
+              {/* Location & Institutional Metadata */}
+              <p className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-text-light font-medium">
+                <MapPin className="h-3.5 w-3.5 text-brand-primary flex-shrink-0" />
+                <span>{college.location}</span>
+                {getCleanMetric(college.campusArea) && (
+                  <>
+                    <span>•</span>
+                    <span>Campus: {getCleanMetric(college.campusArea)}</span>
+                  </>
+                )}
+                {getCleanMetric(college.affiliation) && (
+                  <>
+                    <span>•</span>
+                    <span className="text-text-secondary">{getCleanMetric(college.affiliation)}</span>
+                  </>
+                )}
+              </p>
+
+              {/* Brief 2-line Summary */}
+              {getCleanMetric(college.description) && (
+                <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed line-clamp-2">
+                  {college.description}
+                </p>
+              )}
+
               {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100">
+              <div className="flex flex-wrap items-center gap-2 pt-2">
                 <button
                   onClick={() => {
                     if (onOpenCounseling) {
@@ -535,7 +510,7 @@ const CollegeDetailPage = ({
                       })
                     }
                   }}
-                  className="btn btn-primary btn-md flex-1 min-w-[160px] text-xs font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
+                  className="btn btn-primary btn-md flex-1 min-w-[155px] text-xs font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
                 >
                   <span>Get Free Counseling</span>
                 </button>

@@ -35,7 +35,7 @@ export const getPlacementPercent = (college) => {
 export const getCleanMetric = (val) => {
   if (val == null) return ''
   const str = String(val).trim()
-  if (!str || str === '0' || /^n\/?a$/i.test(str)) return ''
+  if (!str || str === '0' || /^(n\/?a|not\s*available|not\s*confirmed|none|null|-+)$/i.test(str)) return ''
   return str
 }
 
