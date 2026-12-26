@@ -1,53 +1,74 @@
 import React, { useState, useEffect, useMemo } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { publicApi } from '../api/publicApi'
 import { fadeInUp, staggerContainer, cardVariant } from '../utils/animations'
 import StreamIllustration from './StreamIllustration'
 
-// Master metadata catalogue for streams with clean labels & subtle accent styling
+// Master metadata catalogue with VidyaScope brand accents & concise degree tags
 const STREAM_METADATA = {
   engineering: {
     id: 'engineering',
     title: 'Engineering',
-    iconBg: 'bg-blue-50/80',
-    borderHover: 'hover:border-[#033C8D]/35',
+    tags: 'B.Tech • M.Tech • BE',
+    podBg: 'from-blue-50 to-sky-100/80 ring-blue-200/70',
+    pillBg: 'bg-blue-50 text-[#033C8D]',
+    accentBar: 'bg-[#033C8D]',
+    borderHover: 'hover:border-[#033C8D]/40',
   },
   management: {
     id: 'management',
     title: 'Management',
-    iconBg: 'bg-orange-50/80',
-    borderHover: 'hover:border-orange-300',
+    tags: 'MBA • PGDM • BBA',
+    podBg: 'from-indigo-50 to-violet-100/80 ring-indigo-200/70',
+    pillBg: 'bg-indigo-50 text-indigo-700',
+    accentBar: 'bg-indigo-600',
+    borderHover: 'hover:border-indigo-400/50',
   },
   commerce: {
     id: 'commerce',
     title: 'Commerce & Banking',
-    iconBg: 'bg-sky-50/80',
-    borderHover: 'hover:border-sky-300',
+    tags: 'B.Com • Finance • CA',
+    podBg: 'from-emerald-50 to-teal-100/80 ring-emerald-200/70',
+    pillBg: 'bg-emerald-50 text-emerald-700',
+    accentBar: 'bg-emerald-600',
+    borderHover: 'hover:border-emerald-400/50',
   },
   medical: {
     id: 'medical',
     title: 'Medical',
-    iconBg: 'bg-rose-50/80',
-    borderHover: 'hover:border-rose-300',
+    tags: 'MBBS • BDS • Allied',
+    podBg: 'from-teal-50 to-rose-50 ring-teal-200/70',
+    pillBg: 'bg-teal-50 text-teal-700',
+    accentBar: 'bg-teal-600',
+    borderHover: 'hover:border-teal-400/50',
   },
   law: {
     id: 'law',
     title: 'Law & Legal',
-    iconBg: 'bg-purple-50/80',
-    borderHover: 'hover:border-purple-300',
+    tags: 'BA LLB • LLM • CLAT',
+    podBg: 'from-purple-50 to-fuchsia-100/70 ring-purple-200/70',
+    pillBg: 'bg-purple-50 text-purple-700',
+    accentBar: 'bg-purple-600',
+    borderHover: 'hover:border-purple-400/50',
   },
   science: {
     id: 'science',
     title: 'Science & Research',
-    iconBg: 'bg-cyan-50/80',
-    borderHover: 'hover:border-cyan-300',
+    tags: 'B.Sc • M.Sc • PhD',
+    podBg: 'from-cyan-50 to-sky-100/80 ring-cyan-200/70',
+    pillBg: 'bg-cyan-50 text-cyan-700',
+    accentBar: 'bg-cyan-600',
+    borderHover: 'hover:border-cyan-400/50',
   },
   arts: {
     id: 'arts',
     title: 'Arts & Humanities',
-    iconBg: 'bg-amber-50/80',
-    borderHover: 'hover:border-amber-300',
+    tags: 'BA • Media • Design',
+    podBg: 'from-rose-50 to-amber-100/70 ring-rose-200/70',
+    pillBg: 'bg-rose-50 text-rose-700',
+    accentBar: 'bg-rose-500',
+    borderHover: 'hover:border-rose-400/50',
   },
 }
 
@@ -76,7 +97,7 @@ const ExploreStreams = ({ onSelectStream, onNavigateListing }) => {
     }
   }, [])
 
-  // 100% Dynamic detection: Only keep streams that actually have >= 1 published college, with live counts
+  // 100% Dynamic detection: Only keep streams with >= 1 published college, sorted by live count
   const activeStreams = useMemo(() => {
     if (!colleges || colleges.length === 0) return []
 
@@ -106,8 +127,11 @@ const ExploreStreams = ({ onSelectStream, onNavigateListing }) => {
         return {
           id: streamId,
           title: formattedTitle,
-          iconBg: 'bg-indigo-50/80',
-          borderHover: 'hover:border-indigo-300',
+          tags: 'Verified Programs',
+          podBg: 'from-slate-50 to-blue-100/70 ring-slate-200/80',
+          pillBg: 'bg-slate-100 text-slate-700',
+          accentBar: 'bg-[#033C8D]',
+          borderHover: 'hover:border-[#033C8D]/40',
           count,
         }
       })
@@ -125,17 +149,17 @@ const ExploreStreams = ({ onSelectStream, onNavigateListing }) => {
   // Loading skeleton matching the horizontal card layout
   if (loading) {
     return (
-      <section className="py-12 sm:py-16 bg-slate-50/60 border-b border-slate-100">
+      <section className="py-12 sm:py-16 bg-gradient-to-b from-slate-50/80 to-white border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="h-4 w-32 bg-slate-200 rounded-full mx-auto mb-3 animate-pulse" />
           <div className="h-8 w-64 bg-slate-200 rounded-xl mx-auto mb-10 animate-pulse" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {[1, 2, 3, 4].map((n) => (
               <div
                 key={n}
-                className="h-24 rounded-2xl bg-white border border-slate-100 shadow-2xs p-4 flex items-center gap-4 animate-pulse"
+                className="h-[92px] rounded-2xl bg-white border border-slate-100 shadow-2xs p-4 flex items-center gap-3.5 animate-pulse"
               >
-                <div className="w-14 h-14 rounded-xl bg-slate-100 shrink-0" />
+                <div className="w-13 h-13 rounded-2xl bg-slate-100 shrink-0" />
                 <div className="space-y-2 flex-1">
                   <div className="h-4 w-28 bg-slate-200 rounded" />
                   <div className="h-3 w-20 bg-slate-100 rounded" />
@@ -153,7 +177,7 @@ const ExploreStreams = ({ onSelectStream, onNavigateListing }) => {
   }
 
   return (
-    <section className="py-12 sm:py-16 bg-slate-50/60 border-b border-slate-100 overflow-hidden">
+    <section className="py-12 sm:py-16 bg-gradient-to-b from-slate-50/80 to-white border-b border-slate-100 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
@@ -171,11 +195,11 @@ const ExploreStreams = ({ onSelectStream, onNavigateListing }) => {
             Explore by Field of Study
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
-            Pick your stream to explore verified colleges, fees, cutoffs, and placements.
+            Choose your discipline to compare verified colleges, cutoffs, fees, and placement data.
           </p>
         </motion.div>
 
-        {/* Horizontal Stream Cards Grid */}
+        {/* VidyaScope Horizontal Stream Cards */}
         <motion.div
           initial="hidden"
           whileInView="visible"
@@ -199,26 +223,38 @@ const ExploreStreams = ({ onSelectStream, onNavigateListing }) => {
               whileHover={{ y: -3, transition: { duration: 0.2 } }}
               whileTap={{ scale: 0.985 }}
               onClick={() => handleClick(stream.id)}
-              className={`w-full text-left bg-white rounded-2xl border border-slate-200/75 px-5 py-4.5 flex items-center gap-4 shadow-[0_6px_24px_-8px_rgba(15,23,42,0.09)] hover:shadow-[0_14px_30px_-10px_rgba(3,60,141,0.16)] transition-all duration-200 cursor-pointer group ${stream.borderHover}`}
+              className={`relative overflow-hidden w-full text-left bg-white rounded-2xl border border-slate-200/80 pl-4 pr-3.5 py-4 flex items-center gap-3.5 shadow-[0_4px_20px_-8px_rgba(15,23,42,0.08)] hover:shadow-[0_14px_30px_-10px_rgba(3,60,141,0.16)] transition-all duration-200 cursor-pointer group ${stream.borderHover}`}
             >
-              {/* Left: Automatic Colorful Illustration */}
+              {/* Subtle left accent bar on hover */}
+              <span
+                className={`absolute left-0 top-3 bottom-3 w-1 rounded-r-full ${stream.accentBar} opacity-0 group-hover:opacity-100 transition-opacity duration-200`}
+              />
+
+              {/* Left: Gradient-tinted Illustration Pod */}
               <div
-                className={`w-14 h-14 rounded-xl ${stream.iconBg} flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105`}
+                className={`w-13 h-13 rounded-2xl bg-gradient-to-br ${stream.podBg} ring-1 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105`}
               >
-                <StreamIllustration streamId={stream.id} className="w-11 h-11" />
+                <StreamIllustration streamId={stream.id} className="w-9 h-9" />
               </div>
 
-              {/* Right: Stream Name + Live College Count */}
+              {/* Center: Title, Degree Micro-Tags & Live Count Pill */}
               <div className="min-w-0 flex-1">
-                <h3 className="text-[15px] sm:text-base font-bold text-slate-900 group-hover:text-brand-primary transition-colors leading-snug">
+                <h3 className="text-[15px] font-bold text-slate-900 group-hover:text-brand-primary transition-colors leading-tight truncate">
                   {stream.title}
                 </h3>
-                <div className="mt-1 inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-slate-500 group-hover:text-brand-primary transition-colors">
-                  <span>
-                    {stream.count} {stream.count === 1 ? 'College' : 'Colleges'}
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-                </div>
+                <p className="text-[11px] text-slate-400 font-medium mt-0.5 truncate">
+                  {stream.tags}
+                </p>
+                <span
+                  className={`inline-flex items-center mt-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold ${stream.pillBg}`}
+                >
+                  {stream.count} {stream.count === 1 ? 'College' : 'Colleges'}
+                </span>
+              </div>
+
+              {/* Far Right: Circular Action Arrow */}
+              <div className="w-8 h-8 rounded-full bg-slate-100/90 text-slate-500 group-hover:bg-[#033C8D] group-hover:text-white flex items-center justify-center shrink-0 transition-all duration-200">
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </div>
             </motion.button>
           ))}
