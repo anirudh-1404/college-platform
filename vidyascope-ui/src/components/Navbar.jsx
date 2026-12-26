@@ -69,13 +69,16 @@ const Navbar = ({
     setIsSearchOpen(false)
   }, [location.pathname])
 
-  // Lazy-fetch live colleges, exams & blogs + lock body scroll when search opens
+  // Lazy-fetch live colleges, exams & blogs + lock body & Lenis scroll when search opens
   useEffect(() => {
     if (!isSearchOpen) return
     const timer = setTimeout(() => searchInputRef.current?.focus(), 80)
 
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    if (window.__lenis) {
+      window.__lenis.stop()
+    }
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') setIsSearchOpen(false)
@@ -107,6 +110,9 @@ const Navbar = ({
     return () => {
       clearTimeout(timer)
       document.body.style.overflow = prevOverflow
+      if (window.__lenis) {
+        window.__lenis.start()
+      }
       window.removeEventListener('keydown', handleKeyDown)
     }
   }, [isSearchOpen, searchLoaded, searchLoading])
@@ -382,6 +388,9 @@ const Navbar = ({
 
             {/* Search Surface Flush Below Navbar */}
             <motion.div
+              data-lenis-prevent
+              data-lenis-prevent-wheel
+              data-lenis-prevent-touch
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
@@ -389,12 +398,6 @@ const Navbar = ({
               className="absolute inset-x-0 top-full z-40 bg-white border-b border-slate-200/90 shadow-[0_24px_50px_-15px_rgba(15,23,42,0.22)]"
             >
               <div className="max-w-3xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
-                <div className="mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#033C8D]">
-                    Search VidyaScope
-                  </span>
-                </div>
-
                 {/* Search Input */}
                 <div className="relative flex items-center">
                   <Search className="h-4.5 w-4.5 text-[#033C8D] absolute left-4 pointer-events-none" />
@@ -457,7 +460,12 @@ const Navbar = ({
                     </div>
 
                     {searchResults.length > 0 ? (
-                      <div className="max-h-[55vh] overflow-y-auto overscroll-contain divide-y divide-slate-100">
+                      <div
+                        data-lenis-prevent
+                        data-lenis-prevent-wheel
+                        data-lenis-prevent-touch
+                        className="max-h-[55vh] overflow-y-auto overscroll-contain divide-y divide-slate-100"
+                      >
                         {searchResults.map((item) => (
                           <button
                             type="button"

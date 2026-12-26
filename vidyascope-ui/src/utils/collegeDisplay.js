@@ -43,3 +43,16 @@ export const formatFeesLabel = (feesPeriod) => {
   const clean = getCleanMetric(feesPeriod)
   return clean ? `Total Fees (${clean})` : 'Total Fees'
 }
+
+export const formatNaacBadge = (naacGrade) => {
+  const clean = getCleanMetric(naacGrade)
+  if (!clean) return null
+  // Extract actual NAAC letter grade (e.g. "Grade A (Cycle 2)" -> "NAAC A", "A++ (3.88 CGPA)" -> "NAAC A++")
+  const gradeMatch = clean.match(/\b(A\+\+|A\+|A|B\+\+|B\+|B|C)\b/i)
+  if (gradeMatch) {
+    return `NAAC ${gradeMatch[1].toUpperCase()}`
+  }
+  if (/ugc/i.test(clean)) return 'UGC'
+  if (/aicte/i.test(clean)) return 'AICTE'
+  return clean.split('(')[0].trim().slice(0, 14) || null
+}

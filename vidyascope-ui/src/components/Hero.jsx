@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { publicApi } from '../api/publicApi'
-import { formatNirfBadge, getCleanMetric } from '../utils/collegeDisplay'
+import { formatNirfBadge, getCleanMetric, formatNaacBadge } from '../utils/collegeDisplay'
 import { fadeInUp, staggerContainer } from '../utils/animations'
 
 
@@ -215,9 +215,13 @@ const Hero = ({
                               </div>
 
                               <div className="flex items-center gap-2 flex-shrink-0">
-                                {formatNirfBadge(item.nirfRank) && (
+                                {formatNirfBadge(item.nirfRank) ? (
                                   <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold border border-amber-200/60">
                                     {formatNirfBadge(item.nirfRank)}
+                                  </span>
+                                ) : (
+                                  <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-semibold border border-slate-200/70">
+                                    No Rank
                                   </span>
                                 )}
                                 <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-[#033C8D] group-hover:translate-x-0.5 transition-transform" />
@@ -311,12 +315,8 @@ const Hero = ({
                       ? `${college.locationContact.city || ''}${college.locationContact.city && college.locationContact.state ? ', ' : ''}${college.locationContact.state || 'India'}`
                       : 'India')
                   const nirfLabel = formatNirfBadge(college.nirfRank)
-                  const tagText =
-                    college.naacGrade
-                      ? college.naacGrade.includes('A++')
-                        ? 'A++ NAAC'
-                        : college.naacGrade.split(' ')[0]
-                      : nirfLabel || college.ownership || 'Verified'
+                  const naacLabel = formatNaacBadge(college.naacGrade)
+                  const tagText = naacLabel || nirfLabel || college.ownership || 'Verified'
 
                   return (
                     <motion.div

@@ -11,6 +11,15 @@ import { sendInquiryNotificationEmail } from "../utils/emailService.js";
 // Helpers: Clean formatting without fabricating fake ratings, NIRF ranks, placements, or fee periods
 const extractNirfBandFromExtras = (c, numericRank) => {
   const bandRegex = /\b(\d+\s*[-–]\s*\d+|\d+\+)\b/;
+  // 1. Check rankings.nirfCategory / nirfCategory (e.g. "University (101-150 band)")
+  const catTexts = [c.rankings?.nirfCategory, c.nirfCategory].filter(Boolean);
+  for (const catText of catTexts) {
+    const match = String(catText).match(bandRegex);
+    if (match) {
+      return match[1].replace(/\s+/g, "").replace("–", "-");
+    }
+  }
+  // 2. Check otherRankings / additionalRankings for NIRF band
   const extras = [
     ...(Array.isArray(c.rankings?.otherRankings) ? c.rankings.otherRankings : []),
     ...(Array.isArray(c.additionalRankings) ? c.additionalRankings : []),
@@ -162,6 +171,7 @@ export const getPublicColleges = async (req, res) => {
         location: `${c.locationContact?.city || ""}${c.locationContact?.city && c.locationContact?.state ? ", " : ""}${c.locationContact?.state || "India"}`,
         locationContact: c.locationContact,
         nirfRank,
+        nirfCategory: resolveCleanText(c.rankings?.nirfCategory || c.nirfCategory).replace(/\s*\([^)]*band[^)]*\)/i, "").trim(),
         naacGrade: resolveCleanText(c.rankings?.naacGrade) || resolveCleanText(c.naacGrade),
         rating,
         reviewsCount,
@@ -244,6 +254,7 @@ export const getPublicCollegeDetail = async (req, res) => {
       location: `${college.locationContact?.city || ""}${college.locationContact?.city && college.locationContact?.state ? ", " : ""}${college.locationContact?.state || "India"}`,
       locationContact: college.locationContact,
       nirfRank,
+      nirfCategory: resolveCleanText(college.rankings?.nirfCategory || college.nirfCategory).replace(/\s*\([^)]*band[^)]*\)/i, "").trim(),
       naacGrade: resolveCleanText(college.rankings?.naacGrade) || resolveCleanText(college.naacGrade),
       rating,
       reviewsCount,
