@@ -69,10 +69,13 @@ const Navbar = ({
     setIsSearchOpen(false)
   }, [location.pathname])
 
-  // Lazy-fetch live colleges, exams & blogs when search opens for the first time
+  // Lazy-fetch live colleges, exams & blogs + lock body scroll when search opens
   useEffect(() => {
     if (!isSearchOpen) return
     const timer = setTimeout(() => searchInputRef.current?.focus(), 80)
+
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') setIsSearchOpen(false)
@@ -103,6 +106,7 @@ const Navbar = ({
 
     return () => {
       clearTimeout(timer)
+      document.body.style.overflow = prevOverflow
       window.removeEventListener('keydown', handleKeyDown)
     }
   }, [isSearchOpen, searchLoaded, searchLoading])
@@ -362,40 +366,33 @@ const Navbar = ({
         </div>
       </div>
 
-      {/* VidyaScope Slide-Down Search Panel */}
+      {/* VidyaScope Slide-Down Search Panel (flush under navbar, zero gap, body scroll locked) */}
       <AnimatePresence>
         {isSearchOpen && (
           <>
-            {/* Dimmed Backdrop */}
+            {/* Dimmed Backdrop Flush Below Navbar */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setIsSearchOpen(false)}
-              className="fixed inset-x-0 bottom-0 top-[72px] bg-slate-950/45 backdrop-blur-[2px] z-30"
+              className="absolute inset-x-0 top-full h-[100vh] bg-slate-950/45 backdrop-blur-[2px] z-30"
             />
 
-            {/* Search Surface */}
+            {/* Search Surface Flush Below Navbar */}
             <motion.div
-              initial={{ opacity: 0, y: -12 }}
+              initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="relative z-40 bg-white border-t border-slate-100 border-b border-slate-200/90 shadow-[0_24px_50px_-15px_rgba(15,23,42,0.22)]"
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+              className="absolute inset-x-0 top-full z-40 bg-white border-b border-slate-200/90 shadow-[0_24px_50px_-15px_rgba(15,23,42,0.22)]"
             >
-              <div className="max-w-3xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
-                <div className="flex items-center justify-between mb-2.5">
+              <div className="max-w-3xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
+                <div className="mb-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#033C8D]">
                     Search VidyaScope
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setIsSearchOpen(false)}
-                    className="text-xs font-semibold text-slate-400 hover:text-slate-700 cursor-pointer"
-                  >
-                    Esc to close
-                  </button>
                 </div>
 
                 {/* Search Input */}
@@ -460,7 +457,7 @@ const Navbar = ({
                     </div>
 
                     {searchResults.length > 0 ? (
-                      <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
+                      <div className="max-h-[55vh] overflow-y-auto overscroll-contain divide-y divide-slate-100">
                         {searchResults.map((item) => (
                           <button
                             type="button"
