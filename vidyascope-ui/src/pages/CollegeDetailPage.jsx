@@ -543,58 +543,57 @@ const CollegeDetailPage = ({
                   ))}
                 </div>
               )}
-
-              {/* Bottom-Right Glass Share Icon Button (Opens Share Modal) */}
-              <div className="absolute bottom-3 right-3 z-20">
-                <ShareBar
-                  variant="icon-glass"
-                  title={college.name}
-                  text={`Check out ${college.name}${college.location ? ` (${college.location})` : ''} — fees, cutoffs & placements on VidyaScope:`}
-                  url={`${SITE_BASE_URL}/colleges/${college.slug || college.id || effectiveCollegeId}`}
-                />
-              </div>
             </div>
 
             {/* Right 5 Columns: Compact College Logo, Badges, Title, Location & Actions */}
             <div className="lg:col-span-5 flex flex-col justify-center gap-3.5">
-              {/* Logo + Key Badges */}
-              <div className="flex items-center gap-3">
-                <div className="w-14 h-14 rounded-2xl border border-slate-200 shadow-2xs bg-white overflow-hidden flex-shrink-0 flex items-center justify-center p-1.5">
-                  {college.logo ? (
-                    <img
-                      src={college.logo}
-                      alt={`${college.name} Logo`}
-                      className="w-full h-full object-contain"
-                    />
-                  ) : (
-                    <div className="w-full h-full rounded-xl bg-gradient-to-br from-[#033C8D] to-indigo-900 flex items-center justify-center text-white text-xs font-bold uppercase">
-                      {(college.shortName || college.name || 'VS').slice(0, 4)}
-                    </div>
-                  )}
+              {/* Logo + Key Badges + Share Button */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-14 h-14 rounded-2xl border border-slate-200 shadow-2xs bg-white overflow-hidden flex-shrink-0 flex items-center justify-center p-1.5">
+                    {college.logo ? (
+                      <img
+                        src={college.logo}
+                        alt={`${college.name} Logo`}
+                        className="w-full h-full object-contain"
+                      />
+                    ) : (
+                      <div className="w-full h-full rounded-xl bg-gradient-to-br from-[#033C8D] to-indigo-900 flex items-center justify-center text-white text-xs font-bold uppercase">
+                        {(college.shortName || college.name || 'VS').slice(0, 4)}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {formatNirfBadge(college.nirfRank) && (
+                      <span className="px-2.5 py-0.5 rounded-md bg-brand-primary text-white text-[11px] font-bold uppercase shadow-2xs">
+                        {formatNirfBadge(college.nirfRank)}
+                      </span>
+                    )}
+                    {college.ownership && (
+                      <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-text-secondary text-[11px] font-semibold border border-slate-200">
+                        {college.ownership}
+                      </span>
+                    )}
+                    {college.establishmentYear && (
+                      <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200">
+                        Est. {college.establishmentYear}
+                      </span>
+                    )}
+                    {getCleanMetric(college.naacGrade) && (
+                      <span className="px-2.5 py-0.5 rounded-md bg-purple-50 text-purple-700 text-[11px] font-semibold border border-purple-200">
+                        NAAC {getCleanMetric(college.naacGrade)}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {formatNirfBadge(college.nirfRank) && (
-                    <span className="px-2.5 py-0.5 rounded-md bg-brand-primary text-white text-[11px] font-bold uppercase shadow-2xs">
-                      {formatNirfBadge(college.nirfRank)}
-                    </span>
-                  )}
-                  {college.ownership && (
-                    <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-text-secondary text-[11px] font-semibold border border-slate-200">
-                      {college.ownership}
-                    </span>
-                  )}
-                  {college.establishmentYear && (
-                    <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200">
-                      Est. {college.establishmentYear}
-                    </span>
-                  )}
-                  {getCleanMetric(college.naacGrade) && (
-                    <span className="px-2.5 py-0.5 rounded-md bg-purple-50 text-purple-700 text-[11px] font-semibold border border-purple-200">
-                      NAAC {getCleanMetric(college.naacGrade)}
-                    </span>
-                  )}
-                </div>
+                <ShareBar
+                  variant="icon-light"
+                  title={college.name}
+                  text={`Check out ${college.name}${college.location ? ` (${college.location})` : ''} — fees, cutoffs & placements on VidyaScope:`}
+                  url={`${SITE_BASE_URL}/colleges/${college.slug || college.id || effectiveCollegeId}`}
+                />
               </div>
 
               {/* College Name */}

@@ -119,6 +119,19 @@ const ShareBar = ({ title, text, url, compact = false, variant = 'button', class
       >
         <Share2 className="h-4 w-4" />
       </button>
+    ) : variant === 'icon-light' ? (
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation()
+          setIsOpen(true)
+        }}
+        aria-label={`Share ${shareTitle}`}
+        title="Share"
+        className={`w-9 h-9 rounded-xl bg-white hover:bg-slate-50 text-slate-600 hover:text-[#033C8D] border border-slate-200 hover:border-[#033C8D]/40 flex items-center justify-center shadow-2xs transition-all active:scale-95 cursor-pointer shrink-0 ${className}`}
+      >
+        <Share2 className="h-4 w-4" />
+      </button>
     ) : (
       <button
         type="button"
