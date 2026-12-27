@@ -82,10 +82,10 @@ const TopExamsSection = ({ onNavigateExams }) => {
             <span>Exams</span>
           </span>
           <h2 className="text-2xl sm:text-4xl font-extrabold text-[#111827]">
-            Top Exams By Specialization
+            Top Entrance Exams
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 max-w-xl mx-auto">
-            Official eligibility guidelines, exam patterns, and admission schedules directly vetted by testing authorities.
+            Check exam dates, eligibility, syllabus highlights, and colleges accepting each score.
           </p>
         </motion.div>
 

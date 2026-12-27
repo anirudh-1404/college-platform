@@ -256,6 +256,7 @@ const collegeSchema = new mongoose.Schema(
       default: "draft",
     },
     showOnHome: { type: Boolean, default: false },
+    featuredOrder: { type: Number, default: 0 },
     submittedAt: { type: String, default: null },
     publishedAt: { type: String, default: null },
     adminFeedback: [feedbackSchema],

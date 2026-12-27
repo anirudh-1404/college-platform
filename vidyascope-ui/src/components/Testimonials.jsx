@@ -8,20 +8,20 @@ const Testimonials = () => {
 
   const faqs = [
     {
-      q: 'How does VidyaScope verify college cutoff ranks and placement data?',
-      a: 'All data is gathered through official statutory documentation, centralized counseling authorities (JoSAA, JAC, MCC, State CETs), and verified institutional audits by college deans and registrars.',
+      q: 'How does VidyaScope collect college cutoff ranks and placement data?',
+      a: 'We gather data from official counseling authorities (JoSAA, JAC, MCC, State CETs), NIRF disclosures, and official college admission brochures.',
     },
     {
-      q: 'What is the "True Cost of Education" calculator?',
-      a: 'Unlike official tuition receipts that only show academic fees, our calculation incorporates mandatory hostel rentals, recurring mess charges, examination deposits, and hidden caution money across all 4 years.',
+      q: 'What does the fee breakdown include?',
+      a: 'Along with tuition fees for each program duration, we list hostel rent, mess charges, and one-time deposits whenever available so you can estimate your real total cost.',
     },
     {
-      q: 'Can colleges pay to promote their rankings or placement stats?',
-      a: 'No. Rankings are strictly anchored to audited National Institutional Ranking Framework (NIRF) gazettes and NAAC accreditation scores approved by our editorial verification board.',
+      q: 'Are NIRF ranks and NAAC grades official?',
+      a: 'Yes. We display official NIRF ranks, rank bands, and NAAC grades as published, and hide ranking badges for colleges that are not ranked.',
     },
     {
-      q: 'How do I compare two colleges side-by-side?',
-      a: 'Click the "Compare" checkbox on any college card or use the Compare tool in the navigation menu to view direct head-to-head metrics on average package, NIRF rank, and 4-year costs.',
+      q: 'How do I compare two or more colleges side-by-side?',
+      a: 'Click "Compare" on any college card or open the Compare page from the top menu to compare up to 4 colleges across fees, placements, exams accepted, and facilities.',
     },
   ]
 

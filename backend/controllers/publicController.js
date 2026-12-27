@@ -191,6 +191,7 @@ export const getPublicColleges = async (req, res) => {
         similarColleges: c.similarColleges,
         snapshot: c.snapshot,
         showOnHome: Boolean(c.showOnHome),
+        featuredOrder: Number(c.featuredOrder) || 0,
       };
     });
 
@@ -283,6 +284,8 @@ export const getPublicCollegeDetail = async (req, res) => {
       prosAndCons: college.prosAndCons,
       similarColleges: college.similarColleges,
       snapshot: college.snapshot,
+      showOnHome: Boolean(college.showOnHome),
+      featuredOrder: Number(college.featuredOrder) || 0,
       views: (college.views || 0) + 1,
     };
 

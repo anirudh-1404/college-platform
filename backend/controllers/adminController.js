@@ -485,6 +485,18 @@ export const updateCollegeByAdmin = async (req, res) => {
       );
     }
 
+    // If admin assigns a featuredOrder slot (1-5), clear that slot from any other college
+    if (updates.featuredOrder !== undefined) {
+      const slot = Number(updates.featuredOrder) || 0;
+      updates.featuredOrder = slot >= 1 && slot <= 5 ? slot : 0;
+      if (updates.featuredOrder > 0) {
+        await College.updateMany(
+          { _id: { $ne: college._id }, featuredOrder: updates.featuredOrder },
+          { $set: { featuredOrder: 0 } }
+        );
+      }
+    }
+
     // Merge updates
     Object.keys(updates).forEach((key) => {
       if (key !== "_id" && key !== "slug") {

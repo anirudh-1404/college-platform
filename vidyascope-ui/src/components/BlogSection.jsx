@@ -48,13 +48,13 @@ const BlogSection = ({ onNavigate }) => {
           <div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-primary/10 text-brand-primary text-[11px] font-bold tracking-wide uppercase mb-2">
               <BookOpen className="w-3.5 h-3.5" />
-              <span>Campus & Admission News</span>
+              <span>Guides &amp; Updates</span>
             </div>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold text-text-primary">
-              Latest Educational & Career Blogs
+              Latest Admission &amp; Career Guides
             </h2>
             <p className="text-xs sm:text-sm text-text-secondary mt-1 max-w-xl">
-              Unfiltered cutoff breakdowns, campus reality checks, placement trends, and preparation strategies written by academic mentors.
+              Practical articles on cutoffs, college comparisons, placements, and exam preparation.
             </p>
           </div>
           <button

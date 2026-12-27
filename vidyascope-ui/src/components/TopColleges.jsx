@@ -32,9 +32,16 @@ const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
     const fetchTop = async () => {
       setLoading(true)
       try {
-        const data = await publicApi.getColleges({ sort: 'nirf' })
+        const data = await publicApi.getColleges()
         if (isMounted) {
-          setFeaturedColleges(Array.isArray(data) ? data.slice(0, 5) : [])
+          const list = Array.isArray(data) ? data : []
+          // Admin-controlled Spotlight order (#1 -> #5 first, then fallback published colleges)
+          const manuallyOrdered = list
+            .filter((c) => Number(c.featuredOrder) >= 1 && Number(c.featuredOrder) <= 5)
+            .sort((a, b) => Number(a.featuredOrder) - Number(b.featuredOrder))
+          const orderedIds = new Set(manuallyOrdered.map((c) => c.slug || c.id || c._id))
+          const remaining = list.filter((c) => !orderedIds.has(c.slug || c.id || c._id))
+          setFeaturedColleges([...manuallyOrdered, ...remaining].slice(0, 5))
         }
       } catch (e) {
         if (isMounted) setFeaturedColleges([])
@@ -69,20 +76,20 @@ const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#033C8D]/8 border border-[#033C8D]/15 text-[#033C8D] text-[11px] font-bold uppercase tracking-wider mb-2">
               <Sparkles className="h-3 w-3" />
-              <span>National Benchmarks • Verified Leaderboard</span>
+              <span>Featured Institutions</span>
             </div>
             <h2 className="font-serif text-2xl sm:text-4xl font-bold text-slate-950">
-              Premier Campuses & National Rankings
+              Featured Colleges &amp; Universities
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-xl font-normal">
-              Official NIRF audit rankings, audited placement packages, and accredited institutional profiles.
+              Handpicked campuses across India with clear course fees, eligibility, and placement highlights.
             </p>
           </div>
           <button
             onClick={onNavigateListing}
             className="text-xs sm:text-sm font-bold text-[#033C8D] hover:underline flex items-center gap-1.5 cursor-pointer self-start sm:self-auto transition-colors"
           >
-            <span>Explore All Colleges in Catalog</span>
+            <span>View All Colleges</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         </motion.div>
@@ -92,7 +99,7 @@ const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
           <div className="p-16 text-center bg-white/70 backdrop-blur-xl border border-white/90 rounded-3xl space-y-3">
             <div className="w-8 h-8 border-3 border-[#033C8D] border-t-transparent rounded-full animate-spin mx-auto" />
             <p className="text-xs font-semibold text-slate-500">
-              Loading national ranking benchmarks...
+              Loading featured campuses...
             </p>
           </div>
         ) : featuredColleges.length > 0 && activeCollege ? (
@@ -157,7 +164,7 @@ const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
                     {/* Bottom Title on Image */}
                     <div className="absolute bottom-4 left-5 right-5 z-20">
                       <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-blue-300 block mb-1">
-                        National Spotlight Institution
+                        Featured Campus
                       </span>
                       <h3
                         onClick={() => onSelectCollege && onSelectCollege(activeCollege.id)}
@@ -183,7 +190,7 @@ const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
                     {/* Brief Synopsis */}
                     <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
                       {activeCollege.description ||
-                        'Premier institution recognized for excellence in academic curriculum, audited placements, and state-of-the-art research infrastructure.'}
+                        'Explore academic programs, campus facilities, fee details, and placement records for this institution.'}
                     </p>
 
                     {/* 3D Floating Stats Grid (only show real values) */}
@@ -254,7 +261,7 @@ const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
                         onClick={() => onSelectCollege && onSelectCollege(activeCollege.id)}
                         className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#033C8D] to-[#022B66] hover:from-[#022B66] hover:to-[#011B40] text-white text-sm font-bold shadow-[0_10px_25px_rgba(3,60,141,0.28)] hover:shadow-[0_15px_35px_rgba(3,60,141,0.42)] active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer"
                       >
-                        <span>Explore Comprehensive Campus Profile</span>
+                        <span>View Full Campus Profile</span>
                         <ArrowRight className="h-4 w-4" />
                       </button>
                     </div>
@@ -268,10 +275,10 @@ const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
               <div className="flex items-center justify-between pb-1">
                 <span className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                   <Award className="h-4 w-4 text-[#033C8D]" />
-                  <span>National Benchmark Contenders</span>
+                  <span>Featured List</span>
                 </span>
                 <span className="text-[11px] font-semibold text-slate-400">
-                  Click to inspect in Spotlight
+                  Select a campus to preview
                 </span>
               </div>
 
@@ -279,11 +286,7 @@ const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
               <div className="space-y-3">
                 {featuredColleges.map((college, idx) => {
                   const isSelected = idx === selectedIndex
-                  const nirfLabel = formatNirfBadge(college.nirfRank)
-                  const isNumericRank = typeof college.nirfRank === 'number' && college.nirfRank > 0
-                  const badgeText = nirfLabel
-                    ? nirfLabel.replace(/^NIRF\s+/, '')
-                    : `${idx + 1}`
+                  const slotNumber = idx + 1
 
                   return (
                     <motion.div
@@ -296,19 +299,19 @@ const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
                           : 'bg-white/70 hover:bg-white/85 backdrop-blur-xl border border-white/90 hover:border-[#033C8D]/40 shadow-[0_6px_20px_rgba(0,0,0,0.03),inset_0_1px_1.5px_rgba(255,255,255,1)]'
                       }`}
                     >
-                      {/* Rank Medal / Badge */}
+                      {/* Featured Position Badge (01 -> 05) */}
                       <div
-                        className={`min-w-9 h-9 px-1.5 rounded-xl flex items-center justify-center font-extrabold text-[11px] flex-shrink-0 shadow-sm ${
-                          isNumericRank && college.nirfRank === 1
+                        className={`min-w-9 h-9 px-1.5 rounded-xl flex items-center justify-center font-extrabold text-xs flex-shrink-0 shadow-sm ${
+                          slotNumber === 1
                             ? 'bg-amber-500 text-slate-950 font-black'
-                            : isNumericRank && college.nirfRank === 2
+                            : slotNumber === 2
                             ? 'bg-slate-300 text-slate-800'
-                            : isNumericRank && college.nirfRank === 3
+                            : slotNumber === 3
                             ? 'bg-amber-700/80 text-white'
                             : 'bg-slate-100 text-slate-700'
                         }`}
                       >
-                        {badgeText}
+                        0{slotNumber}
                       </div>
 
                       {/* Small Thumbnail */}
@@ -382,7 +385,7 @@ const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
                   onClick={onNavigateListing}
                   className="w-full py-3 px-4 rounded-2xl bg-white/60 hover:bg-white/80 border border-white/90 text-xs sm:text-sm font-bold text-slate-800 hover:text-[#033C8D] shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer backdrop-blur-md"
                 >
-                  <span>Compare All 50+ Top Universities in Directory</span>
+                  <span>Browse All Colleges</span>
                   <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
                 </button>
               </div>

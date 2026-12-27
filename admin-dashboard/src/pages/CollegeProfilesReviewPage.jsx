@@ -88,6 +88,44 @@ const CollegeProfilesReviewPage = ({
     [profiles]
   )
 
+  const spotlightCount = useMemo(
+    () => profiles.filter((p) => Number(p.featuredOrder) >= 1 && Number(p.featuredOrder) <= 5).length,
+    [profiles]
+  )
+
+  const [updatingSpotlightId, setUpdatingSpotlightId] = useState(null)
+
+  const handleChangeFeaturedOrder = async (profile, newOrder) => {
+    const collegeId = profile.id || profile.slug || profile._id
+    if (!collegeId) return
+
+    const orderNum = Number(newOrder) || 0
+    if (orderNum > 0 && profile.profileStatus !== 'published') {
+      setHomeToggleNotice('Only published colleges can be featured in the homepage Spotlight section.')
+      setTimeout(() => setHomeToggleNotice(''), 3000)
+      return
+    }
+
+    try {
+      setUpdatingSpotlightId(collegeId)
+      setHomeToggleNotice('')
+      // If another college already holds this slot, clear it locally too via backend
+      const existingHolder = orderNum > 0
+        ? profiles.find((p) => (p.id || p.slug || p._id) !== collegeId && Number(p.featuredOrder) === orderNum)
+        : null
+      await handleSaveCollegeEdits(collegeId, { featuredOrder: orderNum })
+      if (existingHolder && onUpdateCollege) {
+        const oldId = existingHolder.id || existingHolder.slug || existingHolder._id
+        await handleSaveCollegeEdits(oldId, { featuredOrder: 0 })
+      }
+    } catch (err) {
+      setHomeToggleNotice(err.message || 'Failed to update spotlight order.')
+      setTimeout(() => setHomeToggleNotice(''), 3000)
+    } finally {
+      setUpdatingSpotlightId(null)
+    }
+  }
+
   const handleToggleShowOnHome = async (profile) => {
     const collegeId = profile.id || profile.slug || profile._id
     if (!collegeId) return
@@ -413,6 +451,9 @@ const CollegeProfilesReviewPage = ({
                 <th className="py-3.5 px-4 min-w-[110px] text-center">
                   Home ({homeFeaturedCount}/4)
                 </th>
+                <th className="py-3.5 px-4 min-w-[130px] text-center">
+                  Spotlight ({spotlightCount}/5)
+                </th>
                 <th className="py-3.5 px-4 min-w-[130px]">Status</th>
                 <th className="py-3.5 px-4 text-right min-w-[130px]">Action</th>
               </tr>
@@ -502,6 +543,41 @@ const CollegeProfilesReviewPage = ({
                               <CheckCircle2 className={`h-4 w-4 ${isPinned ? 'text-white' : 'text-transparent'}`} />
                             )}
                           </button>
+                        )
+                      })()}
+                    </td>
+
+                    <td className="py-3.5 px-4 text-center">
+                      {(() => {
+                        const cid = profile.id || profile.slug || profile._id
+                        const isPublished = profile.profileStatus === 'published'
+                        const currentSlot = Number(profile.featuredOrder) || 0
+                        const isUpdating = updatingSpotlightId === cid
+                        return (
+                          <select
+                            disabled={!isPublished || isUpdating}
+                            value={currentSlot}
+                            onChange={(e) => handleChangeFeaturedOrder(profile, e.target.value)}
+                            title={
+                              !isPublished
+                                ? 'Publish college first to feature in Spotlight'
+                                : 'Set position (#1 to #5) in Homepage Featured Spotlight'
+                            }
+                            className={`px-2 py-1 rounded-lg border text-xs font-bold transition-all cursor-pointer outline-none ${
+                              currentSlot > 0
+                                ? 'bg-amber-50 border-amber-300 text-amber-800'
+                                : isPublished
+                                ? 'bg-white border-slate-200 text-slate-600 hover:border-[#033C8D]'
+                                : 'bg-slate-100 border-slate-200 text-slate-400 opacity-60 cursor-not-allowed'
+                            }`}
+                          >
+                            <option value={0}>Off</option>
+                            <option value={1}>#1 Top</option>
+                            <option value={2}>#2</option>
+                            <option value={3}>#3</option>
+                            <option value={4}>#4</option>
+                            <option value={5}>#5</option>
+                          </select>
                         )
                       })()}
                     </td>

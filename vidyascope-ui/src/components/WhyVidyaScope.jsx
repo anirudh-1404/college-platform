@@ -6,31 +6,31 @@ import { fadeInUp, cardVariant, staggerContainer } from '../utils/animations'
 const comparisons = [
   {
     parameter: 'Placement Figures',
-    conventionalTitle: 'Outlier International Offers',
-    conventionalDesc: 'Platforms advertise a single international off-campus offer (₹1.5 Cr) to artificially inflate brand perception across a 1,200-student batch.',
-    vidyascopeTitle: 'Audited Batch Median CTC',
-    vidyascopeDesc: 'We mandate official regulatory median compensation (what 90% of the class actually receives) backed by tax and recruiter proof.',
+    conventionalTitle: 'Only Highest Package Highlighted',
+    conventionalDesc: 'Many sites spotlight a single top offer while hiding what most students in the batch actually earn.',
+    vidyascopeTitle: 'Average & Median Focus',
+    vidyascopeDesc: 'We highlight realistic average and median packages alongside top recruiters so you can judge true ROI.',
   },
   {
-    parameter: 'Institutional Rankings',
-    conventionalTitle: 'Pay-to-Play Sponsored Lists',
-    conventionalDesc: 'Commercial portals routinely sell "Top 10 Private University" slots to institutions willing to pay high promotion retainers.',
-    vidyascopeTitle: 'Zero Sponsored Rankings',
-    vidyascopeDesc: 'Rankings follow pure government NIRF and NAAC scores. No institution can pay to jump position in search results or rankings.',
+    parameter: 'College Rankings',
+    conventionalTitle: 'Paid & Sponsored Lists',
+    conventionalDesc: 'Promotional lists often push paid colleges to the top without clearly showing official ranking data.',
+    vidyascopeTitle: 'Clear Official Rankings',
+    vidyascopeDesc: 'We display actual NIRF ranks, rank bands, and NAAC grades clearly—and hide them when not available.',
   },
   {
-    parameter: 'Fee Transparency',
-    conventionalTitle: 'Partial Tuition Quotes',
-    conventionalDesc: 'Websites quote bare-minimum academic tuition, concealing compulsory hostel fees, mess deposits, and semester examination charges.',
-    vidyascopeTitle: 'True 4-Year Cost of Living',
-    vidyascopeDesc: 'Calculates the complete 4-year gross expenditure including mandatory living expenses, mess tiers, and recurring institutional dues.',
+    parameter: 'Fee Details',
+    conventionalTitle: 'Incomplete Tuition Numbers',
+    conventionalDesc: 'Listing only first-year tuition makes it hard for families to plan the real total cost of a degree.',
+    vidyascopeTitle: 'Complete Course & Hostel Costs',
+    vidyascopeDesc: 'View program-length fees along with hostel, mess, and recurring charges so there are no surprises later.',
   },
   {
-    parameter: 'Data Governance',
-    conventionalTitle: 'Unverified Internet Scrapes',
-    conventionalDesc: 'Aggregators scrape outdated forums, unverified student reviews, and PR press releases with zero legal accountability.',
-    vidyascopeTitle: 'Official Editorial Oversight',
-    vidyascopeDesc: 'Information is authored directly by designated institutional nodal officers and vetted by central editorial verification officers.',
+    parameter: 'Information Quality',
+    conventionalTitle: 'Outdated & Unchecked Pages',
+    conventionalDesc: 'Old brochures and copied pages often leave students with wrong admission dates and eligibility rules.',
+    vidyascopeTitle: 'Reviewed Campus Profiles',
+    vidyascopeDesc: 'College pages are checked and kept up to date with clear admission steps, exams accepted, and course lists.',
   },
 ]
 
@@ -48,13 +48,13 @@ const WhyVidyaScope = () => {
           className="max-w-3xl mb-12"
         >
           <span className="text-[11px] font-mono font-bold tracking-widest text-slate-500 uppercase">
-            Consumer Protection Standard • Transparency Ledger
+            Why VidyaScope
           </span>
           <h2 className="font-serif text-2xl sm:text-4xl font-bold text-slate-950 mt-1">
-            The Industry Reality vs. The VidyaScope Standard
+            Why Students &amp; Parents Trust VidyaScope
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 mt-2 font-normal leading-relaxed">
-            Higher education is among the largest financial investments an Indian family will ever make. Here is why thousands of students and parents trust our forensic audit over commercial portals.
+            Choosing a college is one of the biggest decisions for any family. We focus on clear, honest details so you can compare campuses with confidence.
           </p>
         </motion.div>
 
@@ -69,14 +69,14 @@ const WhyVidyaScope = () => {
           
           {/* Table Header */}
           <div className="grid grid-cols-1 md:grid-cols-12 bg-slate-900 text-white text-xs font-mono font-bold uppercase tracking-wider py-4 px-6 border-b border-slate-800">
-            <div className="md:col-span-3 text-slate-400">Decision Parameter</div>
+            <div className="md:col-span-3 text-slate-400">What Matters</div>
             <div className="md:col-span-4 text-rose-300 flex items-center gap-1.5 mt-2 md:mt-0">
               <XCircle className="h-4 w-4 text-rose-400" />
-              <span>Commercial College Portals</span>
+              <span>Typical College Portals</span>
             </div>
             <div className="md:col-span-5 text-emerald-300 flex items-center gap-1.5 mt-2 md:mt-0">
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              <span>VidyaScope Forensic Standard</span>
+              <span>The VidyaScope Way</span>
             </div>
           </div>
 
@@ -94,7 +94,7 @@ const WhyVidyaScope = () => {
                     {row.parameter}
                   </span>
                   <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
-                    Audited Standard 0{idx + 1}
+                    0{idx + 1}
                   </span>
                 </div>
 

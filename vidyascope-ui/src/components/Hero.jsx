@@ -267,10 +267,10 @@ const Hero = ({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2 text-left">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                Discover India’s Leading Institutions
+                Popular Colleges &amp; Universities
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                Real accredited universities & institutes approved and published in the system.
+                Compare top colleges across India by fees, placements, and campus facilities.
               </p>
             </div>
             {colleges.length > 0 && (
@@ -279,7 +279,7 @@ const Hero = ({
                 onClick={() => onNavigateListing && onNavigateListing()}
                 className="text-xs sm:text-sm font-bold text-[#033C8D] hover:underline flex items-center gap-1 cursor-pointer self-start sm:self-auto"
               >
-                <span>View All In Catalog ({colleges.length})</span>
+                <span>View All Colleges ({colleges.length})</span>
                 <ChevronRight className="h-4 w-4" />
               </button>
             )}
