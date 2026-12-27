@@ -4,6 +4,8 @@ import {
   ChevronRight,
   MapPin,
   Building,
+  TrendingUp,
+  ArrowUpRight,
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { publicApi } from '../api/publicApi'
@@ -92,87 +94,91 @@ const Hero = ({
   }
 
   return (
-    <section className="relative bg-gradient-to-b from-[#F3F6FC] via-[#F8FAFC] to-white pt-10 pb-16 lg:pt-14 lg:pb-20 overflow-hidden border-b border-slate-100">
-      {/* Background Soft Glow Blobs */}
-      <div className="absolute top-12 left-1/2 -translate-x-1/2 w-full max-w-7xl h-80 pointer-events-none -z-10">
-        <div className="absolute top-4 left-[8%] w-80 h-80 bg-blue-300/15 rounded-full blur-3xl" />
-        <div className="absolute top-4 right-[8%] w-80 h-80 bg-indigo-300/15 rounded-full blur-3xl" />
-      </div>
+    <section className="relative bg-white border-b border-slate-200/80">
+      {/* ================= BOLD NAVY FLAGSHIP HERO BAND ================= */}
+      <div
+        className="relative overflow-visible pt-12 pb-16 sm:pt-16 sm:pb-20"
+        style={{
+          background: 'linear-gradient(135deg, #061A3A 0%, #033C8D 65%, #0747A6 100%)',
+        }}
+      >
+        {/* Subtle architectural dot pattern */}
+        <div
+          className="absolute inset-0 opacity-[0.07] pointer-events-none"
+          style={{
+            backgroundImage: 'radial-gradient(#ffffff 1px, transparent 1px)',
+            backgroundSize: '24px 24px',
+          }}
+        />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* ================= HERO HEADER & SEARCH CONTAINER ================= */}
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={staggerContainer}
-          className="text-center relative z-30 max-w-6xl mx-auto"
-        >
-          {/* Main Hero Titles */}
-          <motion.div variants={fadeInUp} className="space-y-2 mb-8 sm:mb-10">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[2.65rem] xl:text-[2.9rem] font-bold text-slate-900 tracking-tight leading-tight sm:whitespace-nowrap">
-              Find Your Dream Campus. Start Your Journey.
-            </h1>
-            <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto font-normal">
-              Explore verified top-tier universities, cutoffs, and placements across India
-            </p>
-          </motion.div>
+        <div className="relative z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={staggerContainer}
+            className="text-center max-w-4xl mx-auto"
+          >
+            {/* Main Hero Titles */}
+            <motion.div variants={fadeInUp} className="space-y-3 mb-8 sm:mb-9">
+              <h1 className="text-2xl sm:text-4xl lg:text-[2.85rem] font-extrabold text-white tracking-tight leading-[1.15]">
+                Find Your Right College Across India.
+              </h1>
+              <p className="text-sm sm:text-base text-blue-100/90 max-w-2xl mx-auto font-normal">
+                Compare real course fees, official NIRF ranks, entrance cutoffs, and placement records in one place.
+              </p>
+            </motion.div>
 
-          {/* Centered Subtle Frosted Glass Search Hub with Light Logo Color Blend */}
-          <div className="relative z-30 max-w-2xl sm:max-w-3xl mx-auto mb-14 sm:mb-20">
+            {/* Crisp High-Contrast Search Bar */}
+            <div className="relative z-30 max-w-2xl mx-auto">
+              <motion.div
+                variants={fadeInUp}
+                ref={dropdownRef}
+                className="relative z-30 bg-white rounded-2xl p-1.5 sm:p-2 shadow-[0_20px_50px_-12px_rgba(3,15,38,0.45)] border border-white/20"
+              >
+                {/* Search Form Bar */}
+                <form onSubmit={handleSearchSubmit} className="relative flex items-center">
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 stroke-[2.2] pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value)
+                      setIsDropdownOpen(true)
+                    }}
+                    onFocus={() => {
+                      if (searchQuery.trim().length > 0) setIsDropdownOpen(true)
+                    }}
+                    placeholder="Search colleges (e.g. IIT Delhi, Hindu College, AIIMS, MDI)..."
+                    className="w-full pl-12 pr-28 sm:pr-32 py-3 sm:py-3.5 rounded-xl bg-transparent text-sm sm:text-base text-slate-900 placeholder:text-slate-400 font-medium outline-none"
+                  />
 
-            {/* Halka Halka Soft Logo Colors Blend Behind Glass (Light Royal Blue, Sky Cyan, Soft Indigo) */}
-            <div className="absolute inset-x-2 inset-y-0 bg-gradient-to-r from-[#033C8D]/15 via-[#00A3FF]/22 to-[#6366F1]/18 rounded-full blur-xl z-0 pointer-events-none transform scale-y-125 scale-x-102" />
-
-            {/* MAIN FROSTED GLASS CAPSULE CONTAINER */}
-            <motion.div
-              variants={fadeInUp}
-              ref={dropdownRef}
-              className="relative z-30 bg-white/55 hover:bg-white/65 backdrop-blur-xl rounded-full p-2 sm:p-2.5 shadow-[0_15px_35px_rgba(3,60,141,0.08),inset_0_1.5px_2px_rgba(255,255,255,1),inset_0_-1px_1.5px_rgba(3,60,141,0.04)] border border-white/90 transition-all duration-300"
-            >
-              {/* Search Form Bar */}
-              <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-                <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 stroke-[2.2] pointer-events-none" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value)
-                    setIsDropdownOpen(true)
-                  }}
-                  onFocus={() => {
-                    if (searchQuery.trim().length > 0) setIsDropdownOpen(true)
-                  }}
-                  placeholder="Search colleges (e.g. IIT Delhi, BITS Pilani, AIIMS, DTU)..."
-                  className="w-full pl-13 pr-16 py-3.5 sm:py-4 rounded-full bg-white/40 hover:bg-white/55 focus:bg-white/75 backdrop-blur-md text-xs sm:text-base text-slate-900 placeholder:text-slate-400 font-medium transition-all border border-white/70 focus:border-[#033C8D]/40 focus:ring-4 focus:ring-[#033C8D]/10 outline-none shadow-[inset_0_1px_2px_rgba(0,0,0,0.02)]"
-                />
-
-                {/* Circular Search Icon Button */}
-                <button
-                  type="submit"
-                  aria-label="Search"
-                  className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-r from-[#033C8D] to-[#022B66] hover:from-[#022B66] hover:to-[#011B40] text-white flex items-center justify-center cursor-pointer shadow-md shadow-blue-900/25 ring-2 ring-white/80 active:scale-95 transition-all"
-                >
-                  <Search className="h-5 w-5 stroke-[2.5]" />
-                </button>
-              </form>
-
-              {/* Instant Auto-suggestions Dropdown */}
-              <AnimatePresence>
-                {isDropdownOpen && searchQuery.trim().length > 0 && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.15 }}
-                    className="absolute top-full left-0 right-0 mt-3 bg-white/98 backdrop-blur-2xl rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.3)] border border-slate-200/90 overflow-hidden z-50 divide-y divide-slate-100 text-left"
+                  {/* Crisp Navy Search CTA */}
+                  <button
+                    type="submit"
+                    aria-label="Search"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-[#033C8D] hover:bg-[#022B66] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
-                    {filteredSuggestions.length > 0 ? (
-                      <>
-                        <div className="px-5 py-2.5 bg-slate-50/90 text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
-                          <span>Matching Colleges in Database</span>
-                          <span>{filteredSuggestions.length} Results</span>
-                        </div>
+                    <Search className="h-4 w-4 stroke-[2.4]" />
+                    <span className="hidden sm:inline">Search</span>
+                  </button>
+                </form>
+
+                {/* Instant Auto-suggestions Dropdown */}
+                <AnimatePresence>
+                  {isDropdownOpen && searchQuery.trim().length > 0 && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute top-full left-0 right-0 mt-2.5 bg-white rounded-2xl shadow-[0_24px_60px_-15px_rgba(15,23,42,0.3)] border border-slate-200 overflow-hidden z-50 divide-y divide-slate-100 text-left"
+                    >
+                      {filteredSuggestions.length > 0 ? (
+                        <>
+                          <div className="px-4 py-2.5 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
+                            <span>Matching Colleges</span>
+                            <span>{filteredSuggestions.length} Results</span>
+                          </div>
 
                         <div className="max-h-64 overflow-y-auto">
                           {filteredSuggestions.map((item) => (
@@ -250,18 +256,32 @@ const Hero = ({
                   </motion.div>
                 )}
               </AnimatePresence>
+              </motion.div>
+            </div>
+
+            {/* Clean Trust Strip */}
+            <motion.div
+              variants={fadeInUp}
+              className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-blue-100/85 font-medium"
+            >
+              <span>{colleges.length > 0 ? `${colleges.length}+ Colleges` : 'Verified Colleges'}</span>
+              <span className="hidden sm:inline text-white/30">•</span>
+              <span>Official NIRF &amp; NAAC Data</span>
+              <span className="hidden sm:inline text-white/30">•</span>
+              <span>Free Admission Counseling</span>
             </motion.div>
+          </motion.div>
+        </div>
+      </div>
 
-          </div>
-        </motion.div>
-
-        {/* ================= DISCOVER INDIA'S LEADING INSTITUTIONS (STRICTLY REAL BACKEND DATA) ================= */}
+      {/* ================= POPULAR COLLEGES & UNIVERSITIES (CRISP WHITE DIRECTORY) ================= */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-40px' }}
           variants={fadeInUp}
-          className="relative z-10 mt-6 sm:mt-10"
+          className="relative z-10"
         >
           {/* Section Heading */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2 text-left">
@@ -294,141 +314,126 @@ const Hero = ({
               </p>
             </div>
           ) : colleges.length > 0 ? (
-            <div className="relative isolate">
-              {/* Soft Ambient Refraction Glow Behind Cards Grid */}
-              <div className="absolute -inset-4 bg-gradient-to-r from-blue-200/25 via-indigo-200/20 to-sky-200/25 blur-3xl -z-10 pointer-events-none rounded-3xl" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {(() => {
+                const pinned = colleges.filter((c) => c.showOnHome)
+                const rest = colleges.filter((c) => !c.showOnHome)
+                return (pinned.length >= 4 ? pinned : [...pinned, ...rest]).slice(0, 4)
+              })().map((college) => {
+                const collegeId = college.id || college.slug || college._id
+                const highestSalary =
+                  getCleanMetric(college.highestPackage) || getCleanMetric(college.placements?.highestDomestic)
+                const avgSalary =
+                  getCleanMetric(college.avgPackage) || getCleanMetric(college.placements?.avgPackage)
+                const locationText =
+                  college.location ||
+                  (college.locationContact
+                    ? `${college.locationContact.city || ''}${college.locationContact.city && college.locationContact.state ? ', ' : ''}${college.locationContact.state || 'India'}`
+                    : 'India')
+                const nirfLabel = formatNirfBadge(college.nirfRank)
+                const naacLabel = formatNaacBadge(college.naacGrade)
+                const topBadge = naacLabel || nirfLabel || college.ownership || 'Verified'
+                const streamLabel = college.stream
+                  ? college.stream.charAt(0).toUpperCase() + college.stream.slice(1)
+                  : ''
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {(() => {
-                  const pinned = colleges.filter((c) => c.showOnHome)
-                  const rest = colleges.filter((c) => !c.showOnHome)
-                  return (pinned.length >= 4 ? pinned : [...pinned, ...rest]).slice(0, 4)
-                })().map((college) => {
-                  const collegeId = college.id || college.slug || college._id
-                  const highestSalary =
-                    getCleanMetric(college.highestPackage) || getCleanMetric(college.placements?.highestDomestic)
-                  const avgSalary =
-                    getCleanMetric(college.avgPackage) || getCleanMetric(college.placements?.avgPackage)
-                  const locationText =
-                    college.location ||
-                    (college.locationContact
-                      ? `${college.locationContact.city || ''}${college.locationContact.city && college.locationContact.state ? ', ' : ''}${college.locationContact.state || 'India'}`
-                      : 'India')
-                  const nirfLabel = formatNirfBadge(college.nirfRank)
-                  const naacLabel = formatNaacBadge(college.naacGrade)
-                  const tagText = naacLabel || nirfLabel || college.ownership || 'Verified'
+                return (
+                  <motion.div
+                    key={collegeId}
+                    whileHover={{ y: -4 }}
+                    transition={{ duration: 0.2 }}
+                    onClick={() => onSelectCollege && onSelectCollege(collegeId)}
+                    className="group bg-white rounded-2xl border border-slate-200/95 hover:border-[#033C8D]/45 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.07)] hover:shadow-[0_16px_34px_-12px_rgba(3,60,141,0.18)] transition-all duration-200 flex flex-col justify-between cursor-pointer p-3.5"
+                  >
+                    <div>
+                      {/* Framed Campus Photo */}
+                      <div className="relative h-44 sm:h-48 rounded-xl overflow-hidden bg-slate-100 mb-3.5">
+                        <img
+                          src={
+                            college.image ||
+                            college.logo ||
+                            'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=800&q=80'
+                          }
+                          alt={college.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-black/10 pointer-events-none" />
 
-                  return (
-                    <motion.div
-                      key={collegeId}
-                      whileHover={{ y: -12, scale: 1.025 }}
-                      transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-                      onClick={() => onSelectCollege && onSelectCollege(collegeId)}
-                      className="group relative isolate w-full bg-gradient-to-b from-white/90 via-white/70 to-white/80 backdrop-blur-2xl rounded-2xl sm:rounded-3xl border border-white/90 hover:border-white shadow-[0_20px_45px_-12px_rgba(3,60,141,0.14),0_10px_22px_-6px_rgba(0,0,0,0.06),inset_0_2px_2.5px_rgba(255,255,255,1),inset_0_-1.5px_2px_rgba(3,60,141,0.03)] hover:shadow-[0_36px_75px_-12px_rgba(3,60,141,0.30),0_20px_35px_-8px_rgba(0,0,0,0.14),inset_0_2px_2.5px_rgba(255,255,255,1)] transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer p-4 sm:p-5"
-                    >
-                      {/* Ambient 3D Pop Glow */}
-                      <div className="absolute -inset-1 bg-gradient-to-br from-[#033C8D]/25 via-[#00A3FF]/20 to-[#6366F1]/20 rounded-3xl blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none -z-10" />
-
-                      {/* Top Specular Sheen (Gloss Reflection) */}
-                      <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/80 via-white/20 to-transparent pointer-events-none rounded-t-2xl sm:rounded-t-3xl" />
-
-                      <div>
-                        {/* Image Section with Recessed Frame & 3D Badges */}
-                        <div className="relative h-48 sm:h-52 rounded-xl overflow-hidden bg-slate-100 mb-3.5 shadow-[inset_0_2px_6px_rgba(0,0,0,0.1)] border border-white/80">
-                          <img
-                            src={
-                              college.image ||
-                              college.logo ||
-                              'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=800&q=80'
-                            }
-                            alt={college.name}
-                            className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
-                          />
-
-                          {/* Top Right Accreditation / Rank 3D Pill */}
-                          <div className="absolute top-2.5 right-2.5 z-10">
-                            <span className="px-2.5 py-1 rounded-lg bg-white/90 text-slate-800 text-[11px] font-bold shadow-md shadow-black/10 backdrop-blur-md border border-white/95">
-                              {tagText}
-                            </span>
-                          </div>
-
-                          {/* Bottom Left 3D Pill Badge */}
-                          <div className="absolute bottom-2.5 left-2.5 z-10">
-                            <span className="px-3 py-1 rounded-full bg-slate-900/85 text-white text-[10px] font-bold shadow-md shadow-black/15 backdrop-blur-md border border-white/20 flex items-center gap-1">
-                              {college.ownership || 'Government'}
-                            </span>
-                          </div>
+                        {/* Top-Left Crisp Highlight Badge */}
+                        <div className="absolute top-2.5 left-2.5 z-10">
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#F59E0B] text-slate-950 text-[11px] font-extrabold tracking-tight shadow-sm">
+                            {topBadge}
+                          </span>
                         </div>
 
-                        {/* Body Content */}
-                        <div className="space-y-2">
-                          <h3
-                            className="font-bold text-base sm:text-lg text-slate-900 group-hover:text-[#033C8D] transition-colors line-clamp-2 leading-snug"
-                            title={college.name}
-                          >
-                            {college.name}
-                          </h3>
-
-                          <p className="text-xs text-slate-500 flex items-center gap-1 mt-1 mb-3">
-                            <MapPin className="h-3.5 w-3.5 text-[#033C8D] flex-shrink-0" />
-                            <span className="truncate">{locationText}</span>
-                            {college.establishmentYear && (
-                              <>
-                                <span>•</span>
-                                <span className="flex-shrink-0">Est. {college.establishmentYear}</span>
-                              </>
-                            )}
-                          </p>
+                        {/* Bottom-Left Compact White Pills */}
+                        <div className="absolute bottom-2.5 left-2.5 right-2.5 flex flex-wrap items-center gap-1.5 z-10">
+                          {college.ownership && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-white/95 text-slate-900 text-[11px] font-semibold shadow-xs">
+                              {college.ownership}
+                            </span>
+                          )}
+                          {streamLabel && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-white/95 text-slate-900 text-[11px] font-semibold shadow-xs">
+                              {streamLabel}
+                            </span>
+                          )}
                         </div>
                       </div>
 
-                      <div>
-                        {/* Stats Row: 3D Floating Glass Pod */}
-                        <div className="grid grid-cols-2 gap-2 py-3 px-3.5 bg-white/70 backdrop-blur-xl rounded-xl border border-white/95 shadow-[0_6px_18px_rgba(3,60,141,0.06),inset_0_1.5px_2px_rgba(255,255,255,1)] text-left mt-2">
-                          <div className="min-w-0">
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">
-                              High CTC
-                            </p>
-                            <p className="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 truncate" title={highestSalary}>
-                              {highestSalary}
-                            </p>
-                          </div>
-                          <div className="border-l border-slate-200/80 pl-3 min-w-0">
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">
-                              Avg CTC
-                            </p>
-                            <p className="text-xs sm:text-sm font-extrabold text-emerald-600 mt-0.5 truncate" title={avgSalary}>
-                              {avgSalary}
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Bottom CTA Button with 3D Depth */}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            onSelectCollege && onSelectCollege(collegeId)
-                          }}
-                          className="w-full mt-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#033C8D] to-[#022B66] hover:from-[#022B66] hover:to-[#011B40] text-white text-xs sm:text-sm font-bold shadow-[0_8px_20px_rgba(3,60,141,0.25)] hover:shadow-[0_12px_28px_rgba(3,60,141,0.38)] active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                      {/* Clean Editorial Typography */}
+                      <div className="px-1 space-y-2">
+                        <h3
+                          className="font-bold text-[15px] sm:text-base text-slate-950 group-hover:text-[#033C8D] transition-colors line-clamp-2 leading-snug"
+                          title={college.name}
                         >
-                          <span>Explore Programs</span>
-                          <ChevronRight className="h-4 w-4 text-white/90 group-hover:translate-x-1 transition-transform" />
-                        </button>
+                          {college.name}
+                        </h3>
+
+                        <div className="space-y-1.5 pt-0.5 text-xs text-slate-600">
+                          <p className="flex items-center gap-2 truncate">
+                            <MapPin className="h-3.5 w-3.5 text-slate-400 flex-shrink-0" />
+                            <span className="truncate">
+                              {locationText}
+                              {college.establishmentYear ? ` • Est. ${college.establishmentYear}` : ''}
+                            </span>
+                          </p>
+
+                          {(avgSalary || highestSalary) && (
+                            <p className="flex items-center gap-2 truncate">
+                              <TrendingUp className="h-3.5 w-3.5 text-emerald-600 flex-shrink-0" />
+                              <span className="truncate font-medium text-slate-700">
+                                {avgSalary ? `Avg ${avgSalary}` : ''}
+                                {avgSalary && highestSalary ? ' • ' : ''}
+                                {highestSalary ? `High ${highestSalary}` : ''}
+                              </span>
+                            </p>
+                          )}
+                        </div>
                       </div>
-                    </motion.div>
-                  )
-                })}
-              </div>
+                    </div>
+
+                    {/* Clean Editorial Bottom Action Row */}
+                    <div className="mt-4 pt-3 px-1 border-t border-slate-100 flex items-center justify-between">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-900 group-hover:text-[#033C8D] transition-colors">
+                        Know More
+                      </span>
+                      <span className="w-7 h-7 rounded-full bg-[#F59E0B]/20 group-hover:bg-[#033C8D] text-[#033C8D] group-hover:text-white flex items-center justify-center transition-colors">
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
+                  </motion.div>
+                )
+              })}
             </div>
           ) : (
             <div className="p-14 text-center bg-white border border-slate-200/80 rounded-2xl space-y-2.5">
               <Building className="h-10 w-10 text-slate-300 mx-auto" />
               <h3 className="text-base font-bold text-slate-800">
-                No Published Colleges Yet
+                No Colleges Available Yet
               </h3>
               <p className="text-xs text-slate-500 max-w-md mx-auto">
-                Colleges submitted through the Institutional Portal and approved by the Admin Authority in the database will appear here live.
+                Featured colleges will appear here as soon as they are published.
               </p>
             </div>
           )}

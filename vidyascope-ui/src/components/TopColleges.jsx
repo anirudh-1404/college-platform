@@ -58,11 +58,7 @@ const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
   const activeCollege = featuredColleges[selectedIndex] || featuredColleges[0]
 
   return (
-    <section className="relative py-16 sm:py-24 bg-gradient-to-b from-[#F3F6FC] via-[#F8FAFC] to-[#EEF3FB] border-b border-slate-200/70 overflow-hidden isolate">
-      {/* Ambient background glows for 3D glassmorphism */}
-      <div className="absolute top-10 left-10 w-96 h-96 bg-blue-300/15 rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute bottom-10 right-10 w-96 h-96 bg-indigo-300/15 rounded-full blur-3xl pointer-events-none -z-10" />
-
+    <section className="relative py-14 sm:py-20 bg-[#F8FAFC] border-b border-slate-200/80 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
@@ -293,10 +289,10 @@ const TopColleges = ({ onSelectCollege, onNavigateListing }) => {
                       key={college.id}
                       onClick={() => setSelectedIndex(idx)}
                       whileHover={{ x: 4, transition: { duration: 0.18 } }}
-                      className={`group relative p-3.5 sm:p-4 rounded-2xl cursor-pointer transition-all duration-300 flex items-center gap-3.5 ${
+                      className={`group relative p-3.5 sm:p-4 rounded-2xl cursor-pointer transition-all duration-200 flex items-center gap-3.5 ${
                         isSelected
-                          ? 'bg-white/95 backdrop-blur-2xl border-2 border-[#033C8D] shadow-[0_14px_30px_rgba(3,60,141,0.16),inset_0_1.5px_2px_rgba(255,255,255,1)] scale-[1.01]'
-                          : 'bg-white/70 hover:bg-white/85 backdrop-blur-xl border border-white/90 hover:border-[#033C8D]/40 shadow-[0_6px_20px_rgba(0,0,0,0.03),inset_0_1px_1.5px_rgba(255,255,255,1)]'
+                          ? 'bg-white border-2 border-[#033C8D] shadow-md'
+                          : 'bg-white border border-slate-200/90 hover:border-[#033C8D]/40 shadow-2xs hover:shadow-sm'
                       }`}
                     >
                       {/* Featured Position Badge (01 -> 05) */}
