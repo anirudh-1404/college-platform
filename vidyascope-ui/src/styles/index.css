@@ -92,6 +92,53 @@ html.lenis, html.lenis body {
   pointer-events: none;
 }
 
+/* Smooth Campus Marquee & Subtle Hero Floating Pills */
+@keyframes vsMarqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.vs-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: vsMarqueeScroll 38s linear infinite;
+  will-change: transform;
+}
+
+.vs-marquee-wrap:hover .vs-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes vsFloatUp {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes vsFloatDown {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(7px);
+  }
+}
+
+.vs-float-slow {
+  animation: vsFloatUp 4.6s ease-in-out infinite;
+}
+
+.vs-float-slow-alt {
+  animation: vsFloatDown 5.2s ease-in-out infinite;
+}
+
 *, *::before, *::after {
   font-family: Arial, Helvetica, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }

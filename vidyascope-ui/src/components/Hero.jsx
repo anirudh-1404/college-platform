@@ -112,6 +112,22 @@ const Hero = ({
         />
 
         <div className="relative z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Subtle Floating Hero Accent Pills (Desktop Only) */}
+          <div className="hidden xl:flex vs-float-slow absolute top-0 left-8 px-3.5 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-white text-xs font-semibold items-center gap-2 pointer-events-none select-none">
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            <span>{colleges.length > 0 ? `${colleges.length}+ Verified Colleges` : 'Verified Colleges'}</span>
+          </div>
+          <div className="hidden xl:flex vs-float-slow-alt absolute top-1 right-8 px-3.5 py-2 rounded-xl bg-amber-400/20 backdrop-blur-md border border-amber-300/35 text-amber-200 text-xs font-bold items-center gap-1.5 pointer-events-none select-none">
+            <span>★</span>
+            <span>2026 Admissions Open</span>
+          </div>
+          <div className="hidden xl:flex vs-float-slow-alt absolute bottom-0 left-14 px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 text-blue-100 text-[11px] font-medium pointer-events-none select-none">
+            NIRF &amp; NAAC Verified
+          </div>
+          <div className="hidden xl:flex vs-float-slow absolute bottom-0 right-14 px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 text-blue-100 text-[11px] font-medium pointer-events-none select-none">
+            Free 1-on-1 Counseling
+          </div>
+
           <motion.div
             initial="hidden"
             animate="visible"
@@ -273,6 +289,52 @@ const Hero = ({
           </motion.div>
         </div>
       </div>
+
+      {/* ================= SMOOTH INFINITE CAMPUS MARQUEE STRIP ================= */}
+      {colleges.length > 0 && (
+        <div className="bg-slate-50/90 border-b border-slate-200/80 py-3.5 overflow-hidden">
+          <div
+            className="vs-marquee-wrap relative overflow-hidden"
+            style={{
+              maskImage: 'linear-gradient(to right, transparent, black 8%, black 92%, transparent)',
+              WebkitMaskImage: 'linear-gradient(to right, transparent, black 8%, black 92%, transparent)',
+            }}
+          >
+            <div className="vs-marquee-track gap-3 px-3">
+              {[...colleges.slice(0, 14), ...colleges.slice(0, 14)].map((c, idx) => {
+                const cid = c.id || c.slug || c._id
+                const nirf = formatNirfBadge(c.nirfRank)
+                const naac = formatNaacBadge(c.naacGrade)
+                const chipTag = nirf || naac || (c.location ? c.location.split(',')[0] : '')
+                return (
+                  <button
+                    type="button"
+                    key={`${cid}-${idx}`}
+                    onClick={() => onSelectCollege && onSelectCollege(cid)}
+                    className="inline-flex items-center gap-2.5 px-4 py-2 rounded-xl bg-white border border-slate-200/90 hover:border-[#033C8D]/45 shadow-2xs hover:shadow-sm transition-all text-xs font-bold text-slate-800 hover:text-[#033C8D] shrink-0 cursor-pointer"
+                  >
+                    <span
+                      className={`w-2 h-2 rounded-full shrink-0 ${
+                        idx % 3 === 0
+                          ? 'bg-[#033C8D]'
+                          : idx % 3 === 1
+                          ? 'bg-[#F59E0B]'
+                          : 'bg-emerald-500'
+                      }`}
+                    />
+                    <span className="max-w-[200px] truncate">{c.shortName || c.name}</span>
+                    {chipTag && (
+                      <span className="text-[11px] font-semibold text-slate-500 border-l border-slate-200 pl-2">
+                        {chipTag}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ================= POPULAR COLLEGES & UNIVERSITIES (CRISP WHITE DIRECTORY) ================= */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">

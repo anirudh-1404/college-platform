@@ -126,74 +126,69 @@ const FeaturesTailored = ({ onNavigateListing, onNavigateCompare, onOpenCounseli
   const items = featuresData[activeTab]
 
   return (
-    <section className="py-16 sm:py-20 bg-white border-b border-slate-100 text-center overflow-hidden">
+    <section className="py-14 sm:py-18 bg-white border-b border-slate-200/80 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
+
+        {/* Left-aligned Header + Right Segmented Switcher */}
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-60px' }}
           variants={fadeInUp}
-          className="space-y-2 mb-8"
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10"
         >
-          <span className="text-brand-primary text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1">
-            <span>&gt;&gt;</span>
-            <span>Features</span>
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-[#111827]">
-            Features Tailored for Your Success
-          </h2>
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-[#033C8D]">
+              Built for Students &amp; Parents
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight mt-1">
+              Everything You Need to Shortlist Smarter
+            </h2>
+          </div>
+
+          {/* Segmented Switcher Tab with Smooth Gliding Pill */}
+          <div className="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200/90 relative self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() => setTab('consultancy')}
+              className={`relative z-10 px-5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                activeTab === 'consultancy'
+                  ? 'text-white'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {activeTab === 'consultancy' && (
+                <motion.div
+                  layoutId="activeFeatureTabPill"
+                  className="absolute inset-0 bg-[#033C8D] rounded-lg shadow-xs -z-10"
+                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                />
+              )}
+              For Students
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('college')}
+              className={`relative z-10 px-5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                activeTab === 'college'
+                  ? 'text-white'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {activeTab === 'college' && (
+                <motion.div
+                  layoutId="activeFeatureTabPill"
+                  className="absolute inset-0 bg-[#033C8D] rounded-lg shadow-xs -z-10"
+                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                />
+              )}
+              Campus Insights
+            </button>
+          </div>
         </motion.div>
 
-        {/* Segmented Switcher Tab with Smooth Floating Pill */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          variants={fadeInUp}
-          className="inline-flex p-1 bg-slate-100 rounded-full border border-slate-200/80 mb-12 relative shadow-2xs"
-        >
-          <button
-            type="button"
-            onClick={() => setTab('consultancy')}
-            className={`relative z-10 px-6 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-              activeTab === 'consultancy'
-                ? 'text-white'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            {activeTab === 'consultancy' && (
-              <motion.div
-                layoutId="activeFeatureTabPill"
-                className="absolute inset-0 bg-brand-primary rounded-full shadow-sm -z-10"
-                transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-              />
-            )}
-            Consultancy
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('college')}
-            className={`relative z-10 px-6 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-              activeTab === 'college'
-                ? 'text-white'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            {activeTab === 'college' && (
-              <motion.div
-                layoutId="activeFeatureTabPill"
-                className="absolute inset-0 bg-brand-primary rounded-full shadow-sm -z-10"
-                transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-              />
-            )}
-            College
-          </button>
-        </motion.div>
-
-        {/* 4 Clean Columns Grid with Horizontal Directional Slide (No Read More buttons) */}
-        <div className="relative overflow-hidden min-h-[220px] pt-4 pb-6 px-4 -mt-4 -mb-6 -mx-4">
+        {/* Clean 4-Column Numbered Architectural Strip (01–04) */}
+        <div className="relative overflow-hidden">
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={activeTab}
@@ -202,34 +197,39 @@ const FeaturesTailored = ({ onNavigateListing, onNavigateCompare, onOpenCounseli
               initial="enter"
               animate="center"
               exit="exit"
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 text-center"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-slate-200 rounded-2xl overflow-hidden bg-white"
             >
-              {items.map((feat) => {
+              {items.map((feat, idx) => {
                 const Icon = feat.icon
                 return (
-                  <motion.div
+                  <button
+                    type="button"
                     key={feat.id}
-                    whileHover={{ y: -6, scale: 1.015 }}
-                    whileTap={{ scale: 0.98 }}
-                    transition={{ type: 'spring', stiffness: 350, damping: 22 }}
                     onClick={() => handleAction(feat.action)}
-                    className="flex flex-col items-center p-6 rounded-2xl bg-white border border-slate-200/80 hover:border-brand-primary/40 shadow-sm hover:shadow-card-hover select-none cursor-pointer group transition-all"
+                    className="text-left p-6 border-r border-b border-slate-200 hover:bg-slate-50/90 transition-colors cursor-pointer group flex flex-col justify-between"
                   >
-                    {/* Clean Feature Icon with interactive pulse */}
-                    <div className={`w-14 h-14 rounded-2xl ${feat.iconColor} flex items-center justify-center mb-4 shadow-xs group-hover:scale-110 transition-transform duration-300`}>
-                      <Icon className="h-7 w-7" />
+                    <div>
+                      <div className="flex items-center justify-between mb-4">
+                        <span className="font-mono text-xs font-extrabold text-[#F59E0B] tracking-wider">
+                          0{idx + 1}
+                        </span>
+                        <Icon className="h-5 w-5 text-slate-400 group-hover:text-[#033C8D] transition-colors" strokeWidth={1.8} />
+                      </div>
+
+                      <h3 className="text-base font-bold text-slate-950 group-hover:text-[#033C8D] transition-colors mb-1.5">
+                        {feat.title}
+                      </h3>
+
+                      <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                        {feat.description}
+                      </p>
                     </div>
 
-                    {/* Title */}
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-brand-primary transition-colors mb-2">
-                      {feat.title}
-                    </h3>
-
-                    {/* Description */}
-                    <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                      {feat.description}
-                    </p>
-                  </motion.div>
+                    <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#033C8D]">
+                      <span>Explore</span>
+                      <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+                    </div>
+                  </button>
                 )
               })}
             </motion.div>

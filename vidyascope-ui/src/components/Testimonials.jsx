@@ -26,77 +26,76 @@ const Testimonials = () => {
   ]
 
   return (
-    <section className="py-16 sm:py-20 bg-slate-50/50 border-b border-border-color overflow-hidden">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Heading */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
-          variants={fadeInUp}
-          className="mb-10 text-center"
-        >
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
-            Frequently Asked Questions
-          </h2>
-          <p className="text-sm text-slate-500 mt-1 font-normal">
-            Everything you need to know about navigating college admissions in India.
-          </p>
-        </motion.div>
+    <section className="py-14 sm:py-20 bg-[#F8FAFC] border-b border-slate-200/80 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left Sticky Editorial Heading (4 Cols) */}
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-60px' }}
+            variants={fadeInUp}
+            className="lg:col-span-4 lg:sticky lg:top-28 space-y-2.5"
+          >
+            <span className="text-xs font-bold uppercase tracking-wider text-[#033C8D]">
+              Support &amp; Clarity
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-snug">
+              Frequently Asked Questions
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Quick answers about how we list college fees, official rankings, and side-by-side comparisons.
+            </p>
+          </motion.div>
 
-        {/* FAQ Accordion */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-40px' }}
-          variants={staggerContainer}
-          className="space-y-3"
-        >
-          {faqs.map((faq, index) => {
-            const isOpen = openIndex === index
+          {/* Right Crisp Bordered FAQ Accordion (8 Cols) */}
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-40px' }}
+            variants={staggerContainer}
+            className="lg:col-span-8 bg-white border border-slate-200 rounded-2xl divide-y divide-slate-200/80 overflow-hidden shadow-2xs"
+          >
+            {faqs.map((faq, index) => {
+              const isOpen = openIndex === index
 
-            return (
-              <motion.div
-                key={index}
-                variants={cardVariant}
-                className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs transition-shadow hover:shadow-sm"
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpenIndex(isOpen ? -1 : index)}
-                  className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/60 transition-colors"
-                >
-                  <span className="text-sm sm:text-base font-bold text-slate-900">
-                    {faq.q}
-                  </span>
-                  <ChevronDown
-                    className={`h-4 w-4 text-slate-400 flex-shrink-0 transition-transform duration-300 ${
-                      isOpen ? 'rotate-180 text-brand-primary' : ''
-                    }`}
-                  />
-                </button>
+              return (
+                <motion.div key={index} variants={cardVariant}>
+                  <button
+                    type="button"
+                    onClick={() => setOpenIndex(isOpen ? -1 : index)}
+                    className="w-full px-5 sm:px-6 py-4.5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/70 transition-colors"
+                  >
+                    <span className="text-sm sm:text-[15px] font-bold text-slate-950">
+                      {faq.q}
+                    </span>
+                    <ChevronDown
+                      className={`h-4 w-4 flex-shrink-0 transition-transform duration-300 ${
+                        isOpen ? 'rotate-180 text-[#033C8D]' : 'text-slate-400'
+                      }`}
+                    />
+                  </button>
 
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <div className="px-4 sm:px-5 pb-4 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 font-normal">
-                        {faq.a}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            )
-          })}
-        </motion.div>
-
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-5 sm:px-6 pb-5 pt-0.5 text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                          {faq.a}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              )
+            })}
+          </motion.div>
+        </div>
       </div>
     </section>
   )

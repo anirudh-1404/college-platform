@@ -625,23 +625,34 @@ const CollegeDetailPage = ({
         </div>
       </div>
 
-      {/* Sticky Tab Navigation Bar */}
+      {/* Sticky Tab Navigation Bar with Smooth Gliding Active Pill */}
       <div className="sticky top-16 z-30 bg-white/95 backdrop-blur-md border-b border-border-color shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-1.5 overflow-x-auto custom-scrollbar py-2">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                  activeTab === tab.id
-                    ? 'bg-brand-primary text-white font-bold shadow-2xs'
-                    : 'text-text-secondary hover:text-brand-primary hover:bg-brand-accent'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className="flex items-center gap-1 overflow-x-auto custom-scrollbar py-2">
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                    isActive
+                      ? 'text-white font-bold'
+                      : 'text-text-secondary hover:text-brand-primary hover:bg-slate-50'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="collegeDetailActiveTab"
+                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                      className="absolute inset-0 rounded-lg bg-[#033C8D] shadow-xs -z-10"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              )
+            })}
           </div>
         </div>
       </div>

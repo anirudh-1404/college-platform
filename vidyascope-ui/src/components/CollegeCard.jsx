@@ -1,6 +1,6 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import { MapPin, Star, TrendingUp, Heart, ArrowRight } from 'lucide-react'
+import { MapPin, Star, TrendingUp, Heart, ArrowUpRight } from 'lucide-react'
 import {
   formatNirfBadge,
   hasValidRating,
@@ -29,46 +29,44 @@ const CollegeCard = ({
 
   return (
     <motion.div
-      whileHover={{ y: -10, scale: 1.015 }}
-      transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-      className={`group relative isolate bg-gradient-to-b from-white/90 via-white/70 to-white/80 backdrop-blur-2xl border border-white/90 hover:border-white rounded-2xl sm:rounded-3xl shadow-[0_20px_45px_-12px_rgba(3,60,141,0.14),0_10px_22px_-6px_rgba(0,0,0,0.06),inset_0_2px_2.5px_rgba(255,255,255,1),inset_0_-1.5px_2px_rgba(3,60,141,0.03)] hover:shadow-[0_36px_75px_-12px_rgba(3,60,141,0.30),0_20px_35px_-8px_rgba(0,0,0,0.14),inset_0_2px_2.5px_rgba(255,255,255,1)] transition-all duration-300 overflow-hidden flex ${
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.2 }}
+      className={`group bg-white border border-slate-200/95 hover:border-[#033C8D]/45 rounded-2xl shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_14px_30px_-12px_rgba(3,60,141,0.16)] transition-all duration-200 overflow-hidden flex p-3.5 gap-4 ${
         isGrid ? 'flex-col' : 'flex-col sm:flex-row'
       }`}
     >
-      {/* Ambient 3D Pop Glow */}
-      <div className="absolute -inset-1 bg-gradient-to-br from-[#033C8D]/25 via-[#00A3FF]/20 to-[#6366F1]/20 rounded-3xl blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none -z-10" />
-
-      {/* Top Specular Sheen (Gloss Reflection) */}
-      <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/80 via-white/20 to-transparent pointer-events-none rounded-t-2xl sm:rounded-t-3xl z-0" />
-
-      {/* Thumbnail Section */}
+      {/* Framed Campus Thumbnail */}
       <div
-        className={`relative overflow-hidden bg-slate-100 flex-shrink-0 cursor-pointer shadow-[inset_0_2px_6px_rgba(0,0,0,0.1)] ${
-          isGrid
-            ? 'w-full h-48 border-b border-white/80'
-            : 'w-full sm:w-64 h-48 sm:h-auto border-b sm:border-b-0 sm:border-r border-white/80'
+        className={`relative overflow-hidden bg-slate-100 rounded-xl flex-shrink-0 cursor-pointer ${
+          isGrid ? 'w-full h-44' : 'w-full sm:w-56 h-44 sm:h-auto'
         }`}
         onClick={() => onSelectCollege && onSelectCollege(college.id)}
       >
         <img
           src={college.image}
           alt={college.name}
-          className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
+          loading="lazy"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
         />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/45 via-transparent to-black/10 pointer-events-none" />
 
-        {/* 3D Floating Badges */}
-        <div className="absolute top-3 left-3 flex items-center gap-1.5 z-10">
-          {nirfBadge && (
-            <span className="px-2.5 py-0.5 rounded-lg bg-slate-900/85 text-white text-[10px] font-bold uppercase shadow-md shadow-black/15 backdrop-blur-md border border-white/20">
+        {/* Top-Left Amber Rank Badge */}
+        {nirfBadge && (
+          <div className="absolute top-2.5 left-2.5 z-10">
+            <span className="px-2.5 py-0.5 rounded-lg bg-[#F59E0B] text-slate-950 text-[10px] font-extrabold uppercase shadow-xs">
               {nirfBadge}
             </span>
-          )}
-          {college.ownership && (
-            <span className="px-2.5 py-0.5 rounded-lg bg-white/90 text-text-primary text-[10px] font-bold uppercase shadow-md shadow-black/10 backdrop-blur-md border border-white/95">
+          </div>
+        )}
+
+        {/* Bottom-Left Ownership Pill */}
+        {college.ownership && (
+          <div className="absolute bottom-2.5 left-2.5 z-10">
+            <span className="px-2.5 py-0.5 rounded-full bg-white/95 text-slate-900 text-[10px] font-bold shadow-xs">
               {college.ownership}
             </span>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Shortlist Button */}
         <button
@@ -77,59 +75,63 @@ const CollegeCard = ({
             e.stopPropagation()
             onToggleShortlist && onToggleShortlist(college.id)
           }}
-          className={`absolute top-3 right-3 p-2 rounded-xl transition-all z-10 cursor-pointer shadow-md backdrop-blur-md ${
+          className={`absolute top-2.5 right-2.5 p-2 rounded-full transition-all z-10 cursor-pointer shadow-sm ${
             isShortlisted
-              ? 'bg-rose-500 text-white shadow-rose-500/30'
-              : 'bg-slate-900/60 text-white hover:bg-rose-500 hover:text-white border border-white/20'
+              ? 'bg-rose-500 text-white'
+              : 'bg-white/90 text-slate-700 hover:bg-rose-500 hover:text-white'
           }`}
           title={isShortlisted ? 'Remove from Saved' : 'Save College'}
         >
-          <Heart className={`h-4 w-4 ${isShortlisted ? 'fill-white' : ''}`} />
+          <Heart className={`h-3.5 w-3.5 ${isShortlisted ? 'fill-white' : ''}`} />
         </button>
       </div>
 
       {/* Content Body */}
-      <div className="flex-1 p-5 flex flex-col justify-between gap-3.5 relative z-10">
+      <div className="flex-1 py-0.5 px-1 flex flex-col justify-between gap-3 min-w-0">
         <div>
           {/* Header Row */}
           <div className="flex items-start justify-between gap-2">
-            <div>
+            <div className="min-w-0">
               <h3
                 onClick={() => onSelectCollege && onSelectCollege(college.id)}
-                className="font-serif text-base sm:text-lg font-bold text-text-primary hover:text-[#033C8D] transition-colors cursor-pointer line-clamp-1"
+                className="font-bold text-base sm:text-lg text-slate-950 hover:text-[#033C8D] transition-colors cursor-pointer line-clamp-1"
               >
                 {college.name}
               </h3>
-              <p className="flex items-center gap-1.5 text-xs text-text-light font-medium mt-0.5">
-                <MapPin className="h-3.5 w-3.5 text-[#033C8D] flex-shrink-0" />
-                <span>{college.location}</span>
-                <span>•</span>
-                <span>Est. {college.establishmentYear}</span>
+              <p className="flex items-center gap-1.5 text-xs text-slate-500 font-medium mt-1 truncate">
+                <MapPin className="h-3.5 w-3.5 text-slate-400 flex-shrink-0" />
+                <span className="truncate">{college.location}</span>
+                {college.establishmentYear && (
+                  <>
+                    <span>•</span>
+                    <span className="shrink-0">Est. {college.establishmentYear}</span>
+                  </>
+                )}
               </p>
             </div>
 
             {/* Rating (hidden when no reviews) */}
             {showRating && (
-              <div className="flex items-center gap-1 px-2.5 py-1 bg-amber-50/95 border border-amber-200/80 rounded-xl flex-shrink-0 text-xs font-bold text-amber-900 shadow-2xs">
+              <div className="flex items-center gap-1 px-2.5 py-1 bg-amber-50 border border-amber-200/80 rounded-lg flex-shrink-0 text-xs font-bold text-amber-900">
                 <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                 <span>{college.rating}</span>
               </div>
             )}
           </div>
 
-          {/* Exam Badges */}
+          {/* Exam & Placement Pills */}
           <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
             {college.examAccepted &&
               college.examAccepted.slice(0, 3).map((exam) => (
                 <span
                   key={exam}
-                  className="px-2.5 py-0.5 rounded-lg bg-white/85 border border-slate-200/80 text-text-secondary text-[11px] font-medium shadow-2xs"
+                  className="px-2.5 py-0.5 rounded-md bg-slate-50 border border-slate-200/80 text-slate-600 text-[11px] font-medium"
                 >
                   {exam}
                 </span>
               ))}
             {placementPercent > 0 && (
-              <span className="px-2.5 py-0.5 rounded-lg bg-emerald-50/95 border border-emerald-200/80 text-emerald-700 text-[11px] font-semibold flex items-center gap-1 shadow-2xs">
+              <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-semibold flex items-center gap-1">
                 <TrendingUp className="h-3 w-3" />
                 <span>{placementPercent}% Placement</span>
               </span>
@@ -137,48 +139,41 @@ const CollegeCard = ({
           </div>
         </div>
 
-        {/* Stats Grid - 3D Floating Pod (only show metrics with real values) */}
+        {/* Clean Bordered Stats Row (only real values) */}
         {(avgPackage || totalFees || highestPackage) && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 bg-white/70 backdrop-blur-xl p-3 sm:p-3.5 rounded-xl border border-white/95 shadow-[0_6px_18px_rgba(3,60,141,0.06),inset_0_1.5px_2px_rgba(255,255,255,1)] text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 bg-slate-50/80 p-3 rounded-xl border border-slate-200/70 text-xs">
             {avgPackage && (
               <div>
-                <span className="text-[10px] text-text-light font-bold uppercase tracking-wider block">
+                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
                   Avg Package
                 </span>
-                <span className="font-extrabold text-emerald-600">
-                  {avgPackage}
-                </span>
+                <span className="font-extrabold text-emerald-700">{avgPackage}</span>
               </div>
             )}
 
             {totalFees && (
-              <div className={avgPackage ? 'border-l border-slate-200/70 pl-2 sm:pl-3' : ''}>
-                <span className="text-[10px] text-text-light font-bold uppercase tracking-wider block">
+              <div className={avgPackage ? 'border-l border-slate-200 pl-2 sm:pl-3' : ''}>
+                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
                   {feesLabel}
                 </span>
-                <span className="font-extrabold text-text-primary">
-                  {totalFees}
-                </span>
+                <span className="font-extrabold text-slate-900">{totalFees}</span>
               </div>
             )}
 
             {highestPackage && (
-              <div className="col-span-2 sm:col-span-1 border-t sm:border-t-0 sm:border-l border-slate-200/70 pt-1.5 sm:pt-0 pl-0 sm:pl-3">
-                <span className="text-[10px] text-text-light font-bold uppercase tracking-wider block">
+              <div className="col-span-2 sm:col-span-1 border-t sm:border-t-0 sm:border-l border-slate-200 pt-1.5 sm:pt-0 pl-0 sm:pl-3">
+                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
                   Highest Offer
                 </span>
-                <span className="font-extrabold text-[#033C8D]">
-                  {highestPackage}
-                </span>
+                <span className="font-extrabold text-[#033C8D]">{highestPackage}</span>
               </div>
             )}
           </div>
         )}
 
-        {/* Bottom Actions Row */}
-        <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-slate-100/90 text-xs">
-          {/* Compare Checkbox */}
-          <label className="flex items-center gap-1.5 font-medium text-text-secondary cursor-pointer hover:text-text-primary select-none">
+        {/* Editorial Bottom Actions Row */}
+        <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-slate-100 text-xs">
+          <label className="flex items-center gap-1.5 font-semibold text-slate-600 cursor-pointer hover:text-slate-900 select-none">
             <input
               type="checkbox"
               checked={isCompared}
@@ -188,14 +183,15 @@ const CollegeCard = ({
             <span>Compare</span>
           </label>
 
-          {/* View Details CTA */}
           <button
             type="button"
             onClick={() => onSelectCollege && onSelectCollege(college.id)}
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#033C8D] to-[#022B66] hover:from-[#022B66] hover:to-[#011B40] text-white text-xs font-bold flex items-center gap-1.5 shadow-[0_6px_18px_rgba(3,60,141,0.25)] hover:shadow-[0_10px_24px_rgba(3,60,141,0.4)] active:scale-95 transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-900 hover:text-[#033C8D] transition-colors cursor-pointer"
           >
-            <span>View Details</span>
-            <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
+            <span>Know More</span>
+            <span className="w-7 h-7 rounded-full bg-[#F59E0B]/20 group-hover:bg-[#033C8D] text-[#033C8D] group-hover:text-white flex items-center justify-center transition-colors">
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </span>
           </button>
         </div>
       </div>
