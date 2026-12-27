@@ -91,14 +91,10 @@ const TopExamsSection = ({ onNavigateExams }) => {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={onNavigateExams}
-            className="text-xs sm:text-sm font-bold text-[#033C8D] hover:underline inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
-          >
-            <span>View All Exams</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 text-xs font-semibold text-slate-700 shadow-2xs self-start sm:self-auto">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span>{exams.length} National Exams • 2027 Cycle</span>
+          </div>
         </motion.div>
 
         {/* Crisp Navy-Badge Exam Cards Grid */}

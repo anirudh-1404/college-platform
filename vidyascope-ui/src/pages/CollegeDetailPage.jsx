@@ -509,8 +509,46 @@ const CollegeDetailPage = ({
                 </p>
               )}
 
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-2 pt-2">
+              {/* Action Buttons: Row 1 = Equal 50/50 Save + Compare, Row 2 = Full-width Counseling CTA */}
+              <div className="space-y-2.5 pt-2">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => onToggleShortlist && onToggleShortlist(college?.id || college?._id || effectiveCollegeId)}
+                    className={`btn btn-sm w-full justify-center ${
+                      effectiveIsShortlisted
+                        ? 'bg-rose-50 border-rose-300 text-rose-600 font-bold'
+                        : 'btn-outline bg-white hover:bg-slate-50'
+                    } shadow-2xs cursor-pointer`}
+                  >
+                    <Heart className={`h-3.5 w-3.5 ${effectiveIsShortlisted ? 'fill-rose-500 text-rose-500' : ''}`} />
+                    <span>{effectiveIsShortlisted ? 'Saved' : 'Save'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onToggleCompare) {
+                        onToggleCompare(
+                          college || {
+                            id: effectiveCollegeId,
+                            name: effectiveCollegeId.replace(/-/g, ' ').toUpperCase(),
+                            shortName: effectiveCollegeId.replace(/-/g, ' ').toUpperCase(),
+                          }
+                        )
+                      }
+                    }}
+                    className={`btn btn-sm w-full justify-center ${
+                      effectiveIsCompared
+                        ? 'bg-[#EBF2FA] text-[#033C8D] border-[#033C8D]/40 font-bold shadow-2xs'
+                        : 'btn-outline bg-white hover:bg-slate-50'
+                    } shadow-2xs cursor-pointer`}
+                  >
+                    <Scale className="h-3.5 w-3.5" />
+                    <span>{effectiveIsCompared ? 'Comparing' : 'Compare'}</span>
+                  </button>
+                </div>
+
                 <button
                   onClick={() => {
                     if (onOpenCounseling) {
@@ -523,45 +561,9 @@ const CollegeDetailPage = ({
                       })
                     }
                   }}
-                  className="btn btn-primary btn-md flex-1 min-w-[155px] text-xs font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
+                  className="btn btn-primary btn-md w-full justify-center text-xs font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
                 >
                   <span>Get Free Counseling</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onToggleShortlist && onToggleShortlist(college?.id || college?._id || effectiveCollegeId)}
-                  className={`btn btn-sm ${
-                    effectiveIsShortlisted
-                      ? 'bg-rose-50 border-rose-300 text-rose-600 font-bold'
-                      : 'btn-outline bg-white hover:bg-slate-50'
-                  } shadow-2xs cursor-pointer`}
-                >
-                  <Heart className={`h-3.5 w-3.5 ${effectiveIsShortlisted ? 'fill-rose-500 text-rose-500' : ''}`} />
-                  <span>{effectiveIsShortlisted ? 'Saved' : 'Save'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (onToggleCompare) {
-                      onToggleCompare(
-                        college || {
-                          id: effectiveCollegeId,
-                          name: effectiveCollegeId.replace(/-/g, ' ').toUpperCase(),
-                          shortName: effectiveCollegeId.replace(/-/g, ' ').toUpperCase(),
-                        }
-                      )
-                    }
-                  }}
-                  className={`btn btn-sm ${
-                    effectiveIsCompared
-                      ? 'bg-[#EBF2FA] text-[#033C8D] border-[#033C8D]/40 font-bold shadow-2xs'
-                      : 'btn-outline bg-white hover:bg-slate-50'
-                  } shadow-2xs cursor-pointer`}
-                >
-                  <Scale className="h-3.5 w-3.5" />
-                  <span>{effectiveIsCompared ? 'Comparing' : 'Compare'}</span>
                 </button>
               </div>
             </div>

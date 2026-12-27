@@ -247,24 +247,24 @@ const CollegeComparePage = ({
             </div>
           </div>
 
-          {/* 4 Quick Comparison Cards Grid (Real-Time Database Colleges) */}
+          {/* 4 Quick Comparison Cards Grid (2 per row on mobile, 4 on desktop) */}
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
               {[1, 2, 3, 4].map((idx) => (
                 <div
                   key={idx}
-                  className="rounded-xl p-3 bg-white border border-slate-200 animate-pulse space-y-2.5"
+                  className="rounded-xl p-2.5 sm:p-3 bg-white border border-slate-200 animate-pulse space-y-2"
                 >
-                  <div className="h-28 w-full bg-slate-200 rounded-lg" />
+                  <div className="h-24 sm:h-28 w-full bg-slate-200 rounded-lg" />
                   <div className="h-4 w-3/4 bg-slate-200 rounded" />
                   <div className="h-3 w-1/2 bg-slate-100 rounded" />
-                  <div className="h-10 w-full bg-slate-100 rounded-lg" />
+                  <div className="h-9 w-full bg-slate-100 rounded-lg" />
                   <div className="h-7 w-full bg-slate-100 rounded-lg" />
                 </div>
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
               {suggestedColleges.map((college) => {
                 const collegeId = college.id || college._id || college.slug
                 const isSelected = comparedList.some(
@@ -277,14 +277,14 @@ const CollegeComparePage = ({
                     whileHover={{ y: -4, scale: 1.015 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => handleToggleSuggest(college)}
-                    className={`relative rounded-xl p-3 cursor-pointer transition-all duration-200 flex flex-col justify-between group text-left ${isSelected
+                    className={`relative rounded-xl p-2.5 sm:p-3 cursor-pointer transition-all duration-200 flex flex-col justify-between group text-left ${isSelected
                         ? 'bg-blue-50/50 border-2 border-[#033C8D] shadow-md ring-2 ring-[#033C8D]/15'
                         : 'bg-white border border-slate-200/90 hover:border-[#033C8D]/50 shadow-2xs hover:shadow-md'
                       }`}
                   >
                     <div>
                       {/* Thumbnail Image + Floating Badges */}
-                      <div className="relative h-28 w-full rounded-lg overflow-hidden bg-slate-100 mb-2.5">
+                      <div className="relative h-24 sm:h-28 w-full rounded-lg overflow-hidden bg-slate-100 mb-2">
                         <img
                           src={
                             college.image ||
@@ -616,7 +616,7 @@ const CollegeComparePage = ({
             </div>
           </div>
         ) : (
-          <div className="p-12 sm:p-16 text-center bg-white border border-slate-200 rounded-2xl shadow-2xs space-y-4 max-w-xl mx-auto">
+          <div className="p-6 sm:p-14 text-center bg-white border border-slate-200 rounded-2xl shadow-2xs space-y-4 max-w-xl mx-auto">
             <div className="w-14 h-14 rounded-2xl bg-blue-50 text-[#033C8D] flex items-center justify-center mx-auto border border-blue-100/80">
               <Scale className="h-7 w-7" />
             </div>
@@ -628,21 +628,21 @@ const CollegeComparePage = ({
                 Click any college card above to start comparing immediately, or click the Add College button below to search from 100+ verified institutes.
               </p>
             </div>
-            <div className="flex items-center justify-center gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 pt-2">
               <button
                 type="button"
                 onClick={onNavigateListing}
-                className="btn btn-outline btn-md text-xs font-bold flex items-center gap-2 cursor-pointer"
+                className="btn btn-outline btn-md w-full sm:w-auto justify-center text-xs font-bold flex items-center gap-2 cursor-pointer"
               >
-                <Building2 className="h-4 w-4" />
+                <Building2 className="h-4 w-4 shrink-0" />
                 <span>Browse Directory</span>
               </button>
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(true)}
-                className="btn btn-primary btn-md text-xs font-bold flex items-center gap-2 cursor-pointer shadow-xs"
+                className="btn btn-primary btn-md w-full sm:w-auto justify-center text-xs font-bold flex items-center gap-2 cursor-pointer shadow-xs"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4 shrink-0" />
                 <span>Add College to Compare</span>
               </button>
             </div>

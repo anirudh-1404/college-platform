@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   ChevronRight,
@@ -25,6 +25,20 @@ const ExamsPage = ({ onNavigateHome, onNavigateColleges, onOpenCounseling }) => 
   const [loading, setLoading] = useState(true)
   const [selectedExamId, setSelectedExamId] = useState(examParam || null)
   const [categoryFilter, setCategoryFilter] = useState('all')
+  const detailRef = useRef(null)
+
+  const scrollToExamDetailOnMobile = () => {
+    if (typeof window === 'undefined' || window.innerWidth >= 1024) return
+    setTimeout(() => {
+      const el = detailRef.current
+      if (!el) return
+      if (window.__lenis && typeof window.__lenis.scrollTo === 'function') {
+        window.__lenis.scrollTo(el, { offset: -84 })
+      } else {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    }, 60)
+  }
 
   // Sync selected exam whenever ?exam=<slug> query param changes (e.g. from Navbar search or Homepage card)
   useEffect(() => {
@@ -167,43 +181,56 @@ const ExamsPage = ({ onNavigateHome, onNavigateColleges, onOpenCounseling }) => 
                 Select an Examination ({filteredExams.length})
               </h2>
 
-              <div className="space-y-3">
+              <div className="grid grid-cols-3 gap-2 sm:gap-2.5 lg:grid-cols-1 lg:gap-3">
                 {filteredExams.map((exam) => {
                   const isSelected = currentExam?.id === exam.id
                   return (
                     <motion.button
                       key={exam.id}
-                      whileHover={{ x: 4, transition: { duration: 0.18 } }}
-                      whileTap={{ scale: 0.99 }}
+                      whileHover={{ x: 2, transition: { duration: 0.16 } }}
+                      whileTap={{ scale: 0.98 }}
                       onClick={() => {
                         const nextId = exam.slug || exam.id
                         setSelectedExamId(nextId)
                         setSearchParams({ exam: nextId }, { replace: true })
+                        scrollToExamDetailOnMobile()
                       }}
-                      className={`w-full text-left p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between group shadow-2xs ${
+                      className={`w-full text-left p-2.5 sm:p-3 lg:p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between group shadow-2xs ${
                         isSelected
-                          ? 'bg-white border-brand-primary shadow-xs ring-1 ring-brand-primary'
+                          ? 'bg-[#033C8D] lg:bg-white text-white lg:text-text-primary border-[#033C8D] shadow-xs ring-1 ring-[#033C8D]'
                           : 'bg-white border-border-color hover:border-brand-primary/40 hover:bg-slate-50/70'
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-2 mb-1.5">
-                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700 capitalize">
+                      <div className="flex items-start justify-between gap-1.5 mb-1 lg:mb-1.5">
+                        <span
+                          className={`text-[9px] lg:text-[10px] font-bold uppercase px-1.5 lg:px-2 py-0.5 rounded capitalize truncate ${
+                            isSelected
+                              ? 'bg-white/20 text-white lg:bg-slate-100 lg:text-slate-700'
+                              : 'bg-slate-100 text-slate-700'
+                          }`}
+                        >
                           {exam.category}
                         </span>
-                        <span className="text-[11px] text-text-light font-medium">
+                        <span className="hidden lg:inline text-[11px] text-text-light font-medium">
                           {exam.frequency || 'Once a year'}
                         </span>
                       </div>
 
-                      <h3 className="font-serif text-base font-bold text-text-primary group-hover:text-brand-primary transition-colors">
+                      <h3
+                        className={`font-serif text-xs sm:text-sm lg:text-base font-bold transition-colors leading-snug line-clamp-2 ${
+                          isSelected
+                            ? 'text-white lg:text-brand-primary'
+                            : 'text-text-primary group-hover:text-brand-primary'
+                        }`}
+                      >
                         {exam.shortName || exam.name}
                       </h3>
 
-                      <p className="text-xs text-text-secondary line-clamp-2 mt-1 font-normal">
+                      <p className="hidden lg:block text-xs text-text-secondary line-clamp-2 mt-1 font-normal">
                         {exam.name}
                       </p>
 
-                      <div className="pt-2 mt-2 border-t border-slate-100 flex items-end justify-between gap-2 text-[11px]">
+                      <div className="hidden lg:flex pt-2 mt-2 border-t border-slate-100 items-end justify-between gap-2 text-[11px]">
                         <span className="text-text-light font-medium leading-snug flex-1">
                           {exam.conductingBody}
                         </span>
@@ -223,15 +250,16 @@ const ExamsPage = ({ onNavigateHome, onNavigateColleges, onOpenCounseling }) => 
             </div>
 
             {/* Right Column: Comprehensive Exam Profile (Span 8) */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentExam.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                className="lg:col-span-8 space-y-6"
-              >
+            <div ref={detailRef} className="lg:col-span-8 scroll-mt-24">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentExam.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  className="space-y-6"
+                >
                 {/* Header Card */}
                 <div className="bg-white border border-border-color rounded-xl p-6 sm:p-8 space-y-5 shadow-card">
                   <div>
@@ -352,8 +380,9 @@ const ExamsPage = ({ onNavigateHome, onNavigateColleges, onOpenCounseling }) => 
                     </button>
                   </div>
                 </div>
-              </motion.div>
-            </AnimatePresence>
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
         ) : (
           <div className="p-16 text-center bg-white border border-slate-200 rounded-2xl shadow-2xs space-y-3">
