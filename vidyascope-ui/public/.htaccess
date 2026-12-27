@@ -2,6 +2,10 @@
   RewriteEngine On
   RewriteBase /
 
+  # 0. Force non-www canonical HTTPS domain (301 permanent redirect for Google SEO)
+  RewriteCond %{HTTP_HOST} ^www\.vidyascope\.com$ [NC]
+  RewriteRule ^(.*)$ https://vidyascope.com/$1 [L,R=301]
+
   # 1. Real-time dynamic XML sitemap (routes to sitemap.php)
   RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
