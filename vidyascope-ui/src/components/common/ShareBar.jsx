@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { Share2, Check, Copy, X, Mail, Send, MessageCircle, Globe } from 'lucide-react'
+import { Share2, Check, Copy, X, Mail, Send, Globe } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 
 const ShareBar = ({ title, text, url, compact = false, variant = 'button', className = '' }) => {
@@ -66,8 +66,12 @@ const ShareBar = ({ title, text, url, compact = false, variant = 'button', class
     {
       name: 'WhatsApp',
       href: `https://wa.me/?text=${encodeURIComponent(`${shareText} ${resolvedUrl}`)}`,
-      bg: 'bg-emerald-500 hover:bg-emerald-600 text-white',
-      icon: <MessageCircle className="h-5 w-5" />,
+      bg: 'bg-[#25D366] hover:bg-[#1EBE5D] text-white',
+      icon: (
+        <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true">
+          <path d="M12.031 2C6.506 2 2.011 6.495 2.011 12.02c0 1.766.462 3.49 1.339 5.008L2 22l5.106-1.338a9.975 9.975 0 004.925 1.298h.004c5.524 0 10.02-4.496 10.02-10.02C22.055 6.495 17.555 2 12.031 2zm5.822 14.222c-.246.693-1.431 1.326-1.992 1.409-.511.076-1.158.108-1.869-.118-.431-.137-.985-.32-1.694-.626-2.98-1.287-4.927-4.293-5.076-4.492-.149-.199-1.212-1.613-1.212-3.077 0-1.464.767-2.183 1.039-2.481.272-.298.594-.372.792-.372.198 0 .396.002.569.01.183.009.428-.069.67.511.246.594.841 2.058.915 2.207.074.149.124.323.025.521-.099.198-.149.322-.297.496-.149.174-.312.388-.446.521-.149.149-.304.31-.13.608.173.298.771 1.272 1.656 2.061 1.138 1.014 2.097 1.329 2.395 1.478.297.149.471.124.644-.074.174-.199.743-.868.941-1.166.198-.298.396-.248.669-.149.272.099 1.734.818 2.031.967.297.149.495.223.569.347.075.124.075.718-.171 1.411z" />
+        </svg>
+      ),
     },
     {
       name: 'Telegram',
