@@ -141,13 +141,14 @@ const Navbar = ({
     allExams.forEach((ex) => {
       const hay = `${ex.name || ''} ${ex.shortName || ''} ${ex.category || ''} ${ex.conductingBody || ''}`.toLowerCase()
       if (hay.includes(q)) {
+        const examSlug = ex.slug || ex.id || ex._id
         results.push({
           type: 'Exam',
-          id: ex.slug || ex.id || ex._id,
+          id: examSlug,
           title: ex.name,
           subtitle: [ex.shortName, ex.conductingBody, ex.level].filter(Boolean).join(' • '),
           image: '',
-          path: '/exams',
+          path: `/exams?exam=${encodeURIComponent(examSlug)}`,
         })
       }
     })

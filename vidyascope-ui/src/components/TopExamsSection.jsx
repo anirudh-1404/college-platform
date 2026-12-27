@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { FileText, ArrowRight, BookOpen } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { publicApi } from '../api/publicApi'
@@ -14,6 +15,7 @@ const categoryLabels = {
 }
 
 const TopExamsSection = ({ onNavigateExams }) => {
+  const navigate = useNavigate()
   const [exams, setExams] = useState([])
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState('all')
@@ -69,13 +71,13 @@ const TopExamsSection = ({ onNavigateExams }) => {
     <section className="py-14 sm:py-18 bg-[#F8FAFC] border-b border-slate-200/80 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* Left-Aligned Header + Dynamic Filter Pills */}
+        {/* Clean Header (No filter tabs on homepage) */}
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-60px' }}
           variants={fadeInUp}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10"
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10"
         >
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-[#033C8D]">
@@ -89,30 +91,19 @@ const TopExamsSection = ({ onNavigateExams }) => {
             </p>
           </div>
 
-          {dynamicCategories.length > 1 && (
-            <div className="inline-flex flex-wrap gap-1.5">
-              {dynamicCategories.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setActiveTab(cat.id)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                    activeTab === cat.id
-                      ? 'bg-[#033C8D] text-white shadow-xs'
-                      : 'bg-white border border-slate-200 text-slate-600 hover:border-[#033C8D]/40 hover:text-slate-900'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              ))}
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={onNavigateExams}
+            className="text-xs sm:text-sm font-bold text-[#033C8D] hover:underline inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+          >
+            <span>View All Exams</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </motion.div>
 
         {/* Crisp Navy-Badge Exam Cards Grid */}
         {displayedExams.length > 0 ? (
           <motion.div
-            key={activeTab}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: '-50px' }}
@@ -126,42 +117,49 @@ const TopExamsSection = ({ onNavigateExams }) => {
                   key={exam.id || exam.slug}
                   variants={cardVariant}
                   whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                  onClick={onNavigateExams}
+                  onClick={() => {
+                    const slug = exam.slug || exam.id || exam._id
+                    if (slug) {
+                      navigate(`/exams?exam=${encodeURIComponent(slug)}`)
+                    } else if (onNavigateExams) {
+                      onNavigateExams()
+                    }
+                  }}
                   className="bg-white border border-slate-200/95 hover:border-[#033C8D]/45 rounded-2xl p-5 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_14px_30px_-12px_rgba(3,60,141,0.16)] transition-all flex flex-col justify-between group cursor-pointer"
                 >
                   <div className="space-y-3">
                     {/* Deep Navy Acronym Badge + Level/Mode */}
                     <div className="flex items-center justify-between gap-2">
-                      <span className="px-3 py-1 rounded-lg bg-[#061A3A] text-white text-xs font-extrabold tracking-wide truncate max-w-[65%]">
+                      <span className="px-3 py-1 rounded-lg bg-[#061A3A] text-white text-xs font-extrabold tracking-wide shrink-0">
                         {shortTag}
                       </span>
                       <span className="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200/70 px-2.5 py-0.5 rounded-md shrink-0">
-                        {exam.level || exam.examMode || exam.mode || 'National'}
+                        {exam.level || 'National Level'}
                       </span>
                     </div>
 
-                    {/* Exam Title & Conducting Body */}
+                    {/* Exam Title & Full Conducting Body (No truncation) */}
                     <div>
-                      <h3 className="text-base font-bold text-slate-950 group-hover:text-[#033C8D] transition-colors leading-snug line-clamp-1">
+                      <h3 className="text-base font-bold text-slate-950 group-hover:text-[#033C8D] transition-colors leading-snug">
                         {exam.name}
                       </h3>
-                      <p className="text-xs text-slate-500 font-medium mt-0.5 truncate">
-                        {[exam.conductingBody, exam.mode || exam.examMode, exam.examDates].filter(Boolean).join(' • ') || 'National Entrance Examination'}
+                      <p className="text-xs text-slate-500 font-semibold mt-1 leading-snug">
+                        {exam.conductingBody || 'National Testing Agency (NTA)'}
                       </p>
                     </div>
 
-                    {/* Eligibility / Overview */}
+                    {/* Overview */}
                     <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
                       {exam.overview || exam.description || exam.eligibility || 'Check exam dates, eligibility criteria, and participating colleges.'}
                     </p>
                   </div>
 
                   {/* Card Footer */}
-                  <div className="pt-3.5 mt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-500 truncate max-w-[60%]">
-                      {exam.eligibility ? exam.eligibility.slice(0, 32) : 'Syllabus & Cutoffs'}
+                  <div className="pt-3.5 mt-4 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-slate-500 truncate">
+                      {exam.frequency || exam.mode || 'Annual Exam'}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-extrabold text-[#033C8D]">
+                    <span className="inline-flex items-center gap-1 font-extrabold text-[#033C8D] shrink-0">
                       <span>Details</span>
                       <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                     </span>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
   ChevronRight,
   Home,
@@ -18,10 +19,20 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { publicApi } from '../api/publicApi'
 
 const ExamsPage = ({ onNavigateHome, onNavigateColleges, onOpenCounseling }) => {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const examParam = searchParams.get('exam')
   const [exams, setExams] = useState([])
   const [loading, setLoading] = useState(true)
-  const [selectedExamId, setSelectedExamId] = useState(null)
+  const [selectedExamId, setSelectedExamId] = useState(examParam || null)
   const [categoryFilter, setCategoryFilter] = useState('all')
+
+  // Sync selected exam whenever ?exam=<slug> query param changes (e.g. from Navbar search or Homepage card)
+  useEffect(() => {
+    if (examParam) {
+      setCategoryFilter('all')
+      setSelectedExamId(examParam)
+    }
+  }, [examParam])
 
   // Fetch live exams from backend
   useEffect(() => {
@@ -30,8 +41,13 @@ const ExamsPage = ({ onNavigateHome, onNavigateColleges, onOpenCounseling }) => 
       try {
         const data = await publicApi.getExams()
         setExams(data || [])
-        if (data && data.length > 0 && !selectedExamId) {
-          setSelectedExamId(data[0].id || data[0].slug)
+        if (data && data.length > 0) {
+          if (examParam) {
+            const matched = data.find((e) => e.slug === examParam || e.id === examParam || e._id === examParam)
+            setSelectedExamId(matched ? (matched.id || matched.slug) : (data[0].id || data[0].slug))
+          } else {
+            setSelectedExamId((prev) => prev || data[0].id || data[0].slug)
+          }
         }
       } catch (err) {
         console.error('Failed to fetch exams:', err)
@@ -159,7 +175,11 @@ const ExamsPage = ({ onNavigateHome, onNavigateColleges, onOpenCounseling }) => 
                       key={exam.id}
                       whileHover={{ x: 4, transition: { duration: 0.18 } }}
                       whileTap={{ scale: 0.99 }}
-                      onClick={() => setSelectedExamId(exam.id)}
+                      onClick={() => {
+                        const nextId = exam.slug || exam.id
+                        setSelectedExamId(nextId)
+                        setSearchParams({ exam: nextId }, { replace: true })
+                      }}
                       className={`w-full text-left p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between group shadow-2xs ${
                         isSelected
                           ? 'bg-white border-brand-primary shadow-xs ring-1 ring-brand-primary'
@@ -183,12 +203,12 @@ const ExamsPage = ({ onNavigateHome, onNavigateColleges, onOpenCounseling }) => 
                         {exam.name}
                       </p>
 
-                      <div className="pt-2 mt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                        <span className="text-text-light font-medium truncate max-w-[180px]">
+                      <div className="pt-2 mt-2 border-t border-slate-100 flex items-end justify-between gap-2 text-[11px]">
+                        <span className="text-text-light font-medium leading-snug flex-1">
                           {exam.conductingBody}
                         </span>
                         <span
-                          className={`font-bold flex items-center gap-0.5 ${
+                          className={`font-bold flex items-center gap-0.5 shrink-0 ${
                             isSelected ? 'text-brand-primary' : 'text-text-light'
                           }`}
                         >
@@ -232,7 +252,7 @@ const ExamsPage = ({ onNavigateHome, onNavigateColleges, onOpenCounseling }) => 
                     </h2>
 
                     {currentExam.overview && (
-                      <p className="text-xs sm:text-sm text-text-secondary leading-relaxed mt-2 font-normal">
+                      <p className="text-xs sm:text-sm text-text-secondary leading-relaxed mt-2 font-normal whitespace-pre-line">
                         {currentExam.overview}
                       </p>
                     )}
@@ -244,7 +264,7 @@ const ExamsPage = ({ onNavigateHome, onNavigateColleges, onOpenCounseling }) => 
                       <p className="text-[10px] font-semibold text-text-light uppercase tracking-wider">
                         Conducting Body
                       </p>
-                      <p className="font-bold text-text-primary mt-0.5 truncate">
+                      <p className="font-bold text-text-primary mt-0.5 leading-snug">
                         {currentExam.conductingBody}
                       </p>
                     </div>
