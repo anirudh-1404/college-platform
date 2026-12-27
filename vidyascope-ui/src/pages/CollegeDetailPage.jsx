@@ -10,11 +10,14 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { publicApi } from '../api/publicApi'
 import {
   formatNirfBadge,
+  formatNaacBadge,
   hasValidRating,
   getPlacementPercent,
   getCleanMetric,
   formatFeesLabel,
 } from '../utils/collegeDisplay'
+import { usePageSEO, SITE_BASE_URL } from '../utils/seo'
+import ShareBar from '../components/common/ShareBar'
 
 const CollegeDetailPage = ({
   collegeId = 'iit-bombay',
@@ -39,6 +42,7 @@ const CollegeDetailPage = ({
   const [loading, setLoading] = useState(true)
   const [lightboxIndex, setLightboxIndex] = useState(null)
   const [heroSlideIndex, setHeroSlideIndex] = useState(0)
+  const [similarColleges, setSimilarColleges] = useState([])
 
   // Reset hero slider when navigating to a different college
   useEffect(() => {
@@ -197,6 +201,110 @@ const CollegeDetailPage = ({
       window.removeEventListener('storage', handleDataChange)
     }
   }, [effectiveCollegeId])
+
+  // Fetch up to 4 similar colleges in the same stream for internal linking & discovery
+  useEffect(() => {
+    if (!college?.stream) {
+      setSimilarColleges([])
+      return
+    }
+    let cancelled = false
+    const currentKeys = new Set(
+      [college.slug, college.id, college._id, effectiveCollegeId]
+        .filter(Boolean)
+        .map((v) => String(v).toLowerCase())
+    )
+
+    publicApi
+      .getColleges({ stream: college.stream })
+      .then((list) => {
+        if (cancelled || !Array.isArray(list)) return
+        const filtered = list
+          .filter((item) => {
+            const keys = [item.slug, item.id, item._id].filter(Boolean).map((v) => String(v).toLowerCase())
+            return !keys.some((k) => currentKeys.has(k))
+          })
+          .slice(0, 4)
+        setSimilarColleges(filtered)
+      })
+      .catch(() => {
+        if (!cancelled) setSimilarColleges([])
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [college?.slug, college?.id, college?._id, college?.stream, effectiveCollegeId])
+
+  // Dynamic per-college SEO + CollegeOrUniversity & BreadcrumbList JSON-LD
+  const collegeSeo = useMemo(() => {
+    if (!college) return { skip: true }
+    const slug = college.slug || college.id || effectiveCollegeId
+    const canonicalPath = `/colleges/${slug}`
+    const nirfBadge = formatNirfBadge(college.nirfRank)
+    const naacBadge = formatNaacBadge(college.naacGrade)
+    const fees = getCleanMetric(college.totalFees)
+    const avgPkg = getCleanMetric(college.avgPackage)
+    const titleParts = [college.name, 'Fees, Cutoffs & Placements']
+    if (nirfBadge) titleParts.push(nirfBadge)
+
+    const descBits = [
+      `${college.name}${college.location ? ` (${college.location})` : ''}`,
+      fees ? `Total Fees: ${fees}` : null,
+      avgPkg ? `Avg Package: ${avgPkg}` : null,
+      nirfBadge || null,
+      naacBadge || null,
+    ].filter(Boolean)
+
+    const description =
+      descBits.length > 1
+        ? `${descBits.join(' • ')}. Check courses, admission process, cutoffs, and campus gallery on VidyaScope.`
+        : (college.description || `Explore ${college.name} fees, courses, cutoffs, and placements on VidyaScope.`).slice(0, 160)
+
+    const streamLabel = college.stream
+      ? `${college.stream.charAt(0).toUpperCase()}${college.stream.slice(1)} Colleges`
+      : 'Colleges'
+
+    const collegeSchema = {
+      '@type': 'CollegeOrUniversity',
+      name: college.name,
+      url: `${SITE_BASE_URL}${canonicalPath}`,
+      description: college.description || description,
+    }
+    if (college.image) collegeSchema.image = college.image
+    if (college.logo) collegeSchema.logo = college.logo
+    if (college.location) {
+      collegeSchema.address = {
+        '@type': 'PostalAddress',
+        addressLocality: college.location,
+        addressCountry: 'IN',
+      }
+    }
+
+    return {
+      skip: false,
+      title: `${titleParts.join(' | ')} — VidyaScope`,
+      description,
+      canonicalPath,
+      image: college.image || college.logo || undefined,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          collegeSchema,
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_BASE_URL },
+              { '@type': 'ListItem', position: 2, name: streamLabel, item: `${SITE_BASE_URL}/colleges` },
+              { '@type': 'ListItem', position: 3, name: college.name, item: `${SITE_BASE_URL}${canonicalPath}` },
+            ],
+          },
+        ],
+      },
+    }
+  }, [college, effectiveCollegeId])
+
+  usePageSEO(collegeSeo)
 
   const tabs = [
     { id: 'overview', label: 'Overview & Facts' },
@@ -565,6 +673,16 @@ const CollegeDetailPage = ({
                 >
                   <span>Get Free Counseling</span>
                 </button>
+
+                {/* 1-Tap WhatsApp Share & Copy Link */}
+                <div className="pt-0.5">
+                  <ShareBar
+                    compact
+                    title={college.name}
+                    text={`Check out ${college.name}${college.location ? ` (${college.location})` : ''} — fees, cutoffs & placements on VidyaScope:`}
+                    url={`${SITE_BASE_URL}/colleges/${college.slug || college.id || effectiveCollegeId}`}
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -810,18 +928,6 @@ const CollegeDetailPage = ({
                         Official enrollment cycle for Academic Year <strong className="text-text-primary font-bold">{college.academicYear || '2026 - 2027'}</strong>
                       </p>
                     </div>
-
-                    {college.admissionPortalUrl && (
-                      <a
-                        href={college.admissionPortalUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-brand-primary hover:bg-[#022B66] text-white text-xs font-bold transition-all shadow-sm hover:shadow cursor-pointer self-start sm:self-auto"
-                      >
-                        <span>Apply via Central Portal</span>
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    )}
                   </div>
 
                   {/* Application Timeline Dates */}
@@ -1335,7 +1441,130 @@ const CollegeDetailPage = ({
             </div>
           </div>
 
+          {/* ================= SIMILAR COLLEGES STRIP (INTERNAL LINKING & DISCOVERY) ================= */}
+          {similarColleges.length > 0 && (
+            <section className="mt-10 sm:mt-12 pt-8 border-t border-slate-200/80">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#033C8D]">
+                    Keep Exploring
+                  </span>
+                  <h2 className="text-lg sm:text-xl font-extrabold text-slate-950 tracking-tight capitalize mt-0.5">
+                    Similar {college.stream} Colleges
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigateListing && onNavigateListing(college.stream)}
+                  className="text-xs font-bold text-[#033C8D] hover:underline inline-flex items-center gap-1 cursor-pointer self-start sm:self-auto"
+                >
+                  <span>View all {college.stream} colleges</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {similarColleges.map((item) => {
+                  const itemSlug = item.slug || item.id || item._id
+                  const itemNirf = formatNirfBadge(item.nirfRank)
+                  const itemNaac = formatNaacBadge(item.naacGrade)
+                  const itemFees = getCleanMetric(item.totalFees)
+                  const itemAvg = getCleanMetric(item.avgPackage)
+                  return (
+                    <div
+                      key={itemSlug}
+                      onClick={() => {
+                        if (onSelectCollege) onSelectCollege(itemSlug)
+                        else navigate(`/colleges/${itemSlug}`)
+                      }}
+                      className="group bg-white border border-slate-200 hover:border-[#033C8D]/50 rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer flex flex-col"
+                    >
+                      <div className="relative h-32 bg-slate-100 overflow-hidden">
+                        {item.image ? (
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            loading="lazy"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-[#061A3A] to-[#033C8D] flex items-center justify-center text-white/80">
+                            <GraduationCap className="h-8 w-8" />
+                          </div>
+                        )}
+                        {(itemNirf || itemNaac) && (
+                          <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-white/95 text-[#033C8D] text-[10px] font-bold shadow-xs">
+                            {itemNirf || itemNaac}
+                          </span>
+                        )}
+                      </div>
+                      <div className="p-3.5 flex flex-col flex-1 justify-between gap-2.5">
+                        <div>
+                          <h3 className="text-sm font-bold text-slate-950 group-hover:text-[#033C8D] transition-colors line-clamp-2 leading-snug">
+                            {item.name}
+                          </h3>
+                          {item.location && (
+                            <p className="mt-1 text-[11px] text-slate-500 flex items-center gap-1 truncate">
+                              <MapPin className="h-3 w-3 text-[#033C8D] shrink-0" />
+                              <span className="truncate">{item.location}</span>
+                            </p>
+                          )}
+                        </div>
+                        {(itemFees || itemAvg) && (
+                          <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">
+                            {itemAvg ? (
+                              <span className="font-bold text-emerald-700 truncate">Avg {itemAvg}</span>
+                            ) : (
+                              <span className="text-slate-400">Fees</span>
+                            )}
+                            {itemFees && (
+                              <span className="font-bold text-slate-800 truncate">{itemFees}</span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
+
+      {/* ================= MOBILE STICKY BOTTOM ACTION BAR ================= */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3.5 py-2.5 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]">
+        <div className="flex items-center gap-2.5 max-w-lg mx-auto">
+          <button
+            type="button"
+            onClick={() => onToggleShortlist && onToggleShortlist(college?.id || college?._id || effectiveCollegeId)}
+            className={`px-3.5 py-2.5 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-all cursor-pointer ${
+              effectiveIsShortlisted
+                ? 'bg-rose-50 border-rose-300 text-rose-600'
+                : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50'
+            }`}
+          >
+            <Heart className={`h-4 w-4 ${effectiveIsShortlisted ? 'fill-rose-500 text-rose-500' : ''}`} />
+            <span>{effectiveIsShortlisted ? 'Saved' : 'Save'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (onOpenCounseling) {
+                onOpenCounseling({
+                  title: `Free Counseling for ${college.name}`,
+                  collegeName: college.name,
+                  collegeId: college.slug || college._id || college.id,
+                  stream: college.stream || 'engineering',
+                  source: 'college_detail_mobile_bar',
+                })
+              }
+            }}
+            className="flex-1 py-2.5 px-4 rounded-xl bg-[#033C8D] hover:bg-[#022A66] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+          >
+            <span>Get Free Counseling</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
 

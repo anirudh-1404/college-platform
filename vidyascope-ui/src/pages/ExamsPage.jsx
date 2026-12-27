@@ -17,6 +17,8 @@ import {
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { publicApi } from '../api/publicApi'
+import { usePageSEO, SITE_BASE_URL } from '../utils/seo'
+import ShareBar from '../components/common/ShareBar'
 
 const ExamsPage = ({ onNavigateHome, onNavigateColleges, onOpenCounseling }) => {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -111,6 +113,33 @@ const ExamsPage = ({ onNavigateHome, onNavigateColleges, onOpenCounseling }) => 
       filteredExams[0]
     )
   }, [filteredExams, selectedExamId])
+
+  // Dynamic per-exam SEO title, meta description, canonical & JSON-LD
+  usePageSEO({
+    title: currentExam
+      ? `${currentExam.shortName || currentExam.name}: Exam Dates, Eligibility, Syllabus & Pattern | VidyaScope`
+      : 'Top Indian Entrance Exams 2027 — Dates, Eligibility & Syllabus | VidyaScope',
+    description: currentExam
+      ? `${currentExam.name} conducted by ${currentExam.conductingBody}. Check exam dates (${currentExam.examDates?.examDate || '2027'}), eligibility criteria, syllabus, and target colleges.`
+      : 'Explore JEE Main, JEE Advanced, NEET UG, CUET UG, CAT, XAT, CLAT, BITSAT, GATE, and UCEED exam dates, eligibility, and syllabus highlights.',
+    canonicalPath: currentExam?.slug ? `/exams?exam=${encodeURIComponent(currentExam.slug)}` : '/exams',
+    jsonLd: currentExam
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_BASE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'Entrance Exams', item: `${SITE_BASE_URL}/exams` },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: currentExam.shortName || currentExam.name,
+              item: `${SITE_BASE_URL}/exams?exam=${encodeURIComponent(currentExam.slug || currentExam.id)}`,
+            },
+          ],
+        }
+      : null,
+  })
 
   return (
     <div className="min-h-screen bg-slate-50/50 pb-24">
@@ -284,6 +313,15 @@ const ExamsPage = ({ onNavigateHome, onNavigateColleges, onOpenCounseling }) => 
                         {currentExam.overview}
                       </p>
                     )}
+
+                    <div className="pt-3">
+                      <ShareBar
+                        compact
+                        title={currentExam.shortName || currentExam.name}
+                        text={`Check out ${currentExam.shortName || currentExam.name} dates, eligibility & syllabus on VidyaScope:`}
+                        url={`${SITE_BASE_URL}/exams?exam=${encodeURIComponent(currentExam.slug || currentExam.id)}`}
+                      />
+                    </div>
                   </div>
 
                   {/* Schedule Timeline Grid */}

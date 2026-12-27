@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
 import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom'
+import { usePageSEO, SITE_BASE_URL } from './utils/seo'
 import Navbar from './components/Navbar'
 import LiveAlertTicker from './components/LiveAlertTicker'
 import Hero from './components/Hero'
@@ -81,6 +82,128 @@ const App = () => {
   const [counselingContext, setCounselingContext] = useState(null)
   const [heroSearchQuery, setHeroSearchQuery] = useState('')
   const [heartAnimTrigger, setHeartAnimTrigger] = useState(0)
+
+  // Route-level SEO + Homepage WebSite & FAQPage JSON-LD (detail/exam pages manage their own granular SEO)
+  const routeSeo = useMemo(() => {
+    const p = location.pathname
+    if (p.startsWith('/colleges/') || p.startsWith('/blogs/') || p === '/exams') {
+      return { skip: true }
+    }
+    if (p === '/') {
+      return {
+        skip: false,
+        title: 'VidyaScope — Compare Colleges, Fees, Cutoffs & Placements in India',
+        description:
+          'Compare verified colleges and universities across India with real course fees, official NIRF ranks, entrance exams (JEE, NEET, CUET, CAT, CLAT), and placement records.',
+        canonicalPath: '/',
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'WebSite',
+              name: 'VidyaScope',
+              url: SITE_BASE_URL,
+              potentialAction: {
+                '@type': 'SearchAction',
+                target: `${SITE_BASE_URL}/colleges?q={search_term_string}`,
+                'query-input': 'required name=search_term_string',
+              },
+            },
+            {
+              '@type': 'FAQPage',
+              mainEntity: [
+                {
+                  '@type': 'Question',
+                  name: 'How does VidyaScope collect college cutoff ranks and placement data?',
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'We gather data from official counseling authorities (JoSAA, JAC, MCC, State CETs), NIRF disclosures, and official college admission brochures.',
+                  },
+                },
+                {
+                  '@type': 'Question',
+                  name: 'What does the fee breakdown include?',
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'Along with tuition fees for each program duration, we list hostel rent, mess charges, and one-time deposits whenever available so you can estimate your real total cost.',
+                  },
+                },
+                {
+                  '@type': 'Question',
+                  name: 'Are NIRF ranks and NAAC grades official?',
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'Yes. We display official NIRF ranks, rank bands, and NAAC grades as published, and hide ranking badges for colleges that are not ranked.',
+                  },
+                },
+                {
+                  '@type': 'Question',
+                  name: 'How do I compare two or more colleges side-by-side?',
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'Click "Compare" on any college card or open the Compare page from the top menu to compare up to 4 colleges across fees, placements, exams accepted, and facilities.',
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      }
+    }
+
+    const staticRoutes = {
+      '/colleges': {
+        title: 'Top Colleges & Universities in India — Fees, NIRF Rank & Placements | VidyaScope',
+        description:
+          'Browse and filter verified Engineering, Management, Medical, Law, Design, and Science colleges across India by state, ownership, fees, and NIRF rank.',
+      },
+      '/categories': {
+        title: 'Explore Colleges by Stream & Field of Study | VidyaScope',
+        description:
+          'Discover top Indian colleges grouped by Engineering, MBA, Medical, Law, Architecture, Pharmacy, and Arts & Humanities.',
+      },
+      '/courses': {
+        title: 'Top Degree Courses in India — B.Tech, MBA, MBBS, BBA, LLB & More | VidyaScope',
+        description:
+          'Compare degree programs, duration, eligibility, entrance exams, and career scope across undergraduate and postgraduate courses in India.',
+      },
+      '/compare': {
+        title: 'Compare Indian Colleges Side-by-Side — Fees, Placements & Cutoffs | VidyaScope',
+        description:
+          'Compare up to 4 Indian colleges side-by-side across NIRF rank, tuition fees, average & highest placement packages, and accepted exams.',
+      },
+      '/career-guide': {
+        title: 'Career Guides & Roadmaps for Indian Students | VidyaScope',
+        description:
+          'Step-by-step career roadmaps, entrance exams, top colleges, and salary insights for students after Class 12 and graduation.',
+      },
+      '/blogs': {
+        title: 'Admission News, Exam Guides & College Insights | VidyaScope Blog',
+        description:
+          'Read practical guides on JEE, NEET, CUET, CAT, college counseling, and campus selection across India.',
+      },
+      '/counseling': {
+        title: 'Free College Admission Counseling | VidyaScope',
+        description:
+          'Get personalized college shortlisting, fee breakdown, and admission counseling for top Indian universities.',
+      },
+      '/shortlist': {
+        title: 'Your Shortlisted Colleges | VidyaScope',
+        description: 'Review and compare the colleges you have saved on VidyaScope.',
+      },
+    }
+
+    const match = staticRoutes[p]
+    return {
+      skip: false,
+      title: match?.title || 'VidyaScope — Indian College Discovery & Admission Platform',
+      description: match?.description,
+      canonicalPath: p,
+      jsonLd: null,
+    }
+  }, [location.pathname])
+
+  usePageSEO(routeSeo)
 
   const handleOpenCounseling = (ctx) => {
     if (ctx && typeof ctx === 'object') {

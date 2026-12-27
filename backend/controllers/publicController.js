@@ -944,8 +944,23 @@ export const getDynamicSitemap = async (req, res) => {
         lastmod: formatDate(b.updatedAt || b.publishedAt || b.createdAt),
       }));
 
+    // 3. Fetch all published entrance exams dynamically
+    const publishedExams = await Exam.find(
+      { published: true },
+      { slug: 1, updatedAt: 1, createdAt: 1 }
+    ).lean();
+
+    const examPages = (publishedExams || [])
+      .filter((ex) => ex && ex.slug)
+      .map((ex) => ({
+        loc: `${baseUrl}/exams?exam=${encodeURIComponent(ex.slug)}`,
+        priority: "0.8",
+        changefreq: "monthly",
+        lastmod: formatDate(ex.updatedAt || ex.createdAt),
+      }));
+
     // Combine all URLs
-    const allUrls = [...staticPages, ...collegePages, ...blogPages];
+    const allUrls = [...staticPages, ...collegePages, ...blogPages, ...examPages];
 
     const xmlUrls = allUrls
       .map(
