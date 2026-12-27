@@ -543,6 +543,16 @@ const CollegeDetailPage = ({
                   ))}
                 </div>
               )}
+
+              {/* Bottom-Right Glass Share Icon Button (Opens Share Modal) */}
+              <div className="absolute bottom-3 right-3 z-20">
+                <ShareBar
+                  variant="icon-glass"
+                  title={college.name}
+                  text={`Check out ${college.name}${college.location ? ` (${college.location})` : ''} — fees, cutoffs & placements on VidyaScope:`}
+                  url={`${SITE_BASE_URL}/colleges/${college.slug || college.id || effectiveCollegeId}`}
+                />
+              </div>
             </div>
 
             {/* Right 5 Columns: Compact College Logo, Badges, Title, Location & Actions */}
@@ -673,16 +683,6 @@ const CollegeDetailPage = ({
                 >
                   <span>Get Free Counseling</span>
                 </button>
-
-                {/* 1-Tap WhatsApp Share & Copy Link */}
-                <div className="pt-0.5">
-                  <ShareBar
-                    compact
-                    title={college.name}
-                    text={`Check out ${college.name}${college.location ? ` (${college.location})` : ''} — fees, cutoffs & placements on VidyaScope:`}
-                    url={`${SITE_BASE_URL}/colleges/${college.slug || college.id || effectiveCollegeId}`}
-                  />
-                </div>
               </div>
             </div>
           </div>
