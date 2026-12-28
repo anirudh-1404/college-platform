@@ -813,7 +813,15 @@ export const trackPublicView = async (req, res) => {
     }
 
     const ua = req.headers["user-agent"] || "";
+    const botPattern =
+      /bot|crawl|spider|slurp|mediapartners|headless|puppeteer|playwright|phantomjs|lighthouse|pagespeed|gtmetrix|pingdom|uptime|curl|wget|python-requests|axios|node-fetch|go-http-client|scrapy|bytespider|ahrefs|semrush|mj12bot|dotbot|bingpreview|facebookexternalhit|whatsapp|twitterbot|linkedinbot|discordbot|telegrambot|applebot|yandex|baidu|duckduckbot|petalbot|sogou|exabot|facebot|ia_archiver|chatgpt|gptbot|claudebot|anthropic|perplexity/i;
+
     const { device, os, browser } = parseUserAgent(ua);
+
+    // Ignore automated crawlers, headless bots, and unknown non-browser user-agents
+    if (!ua || botPattern.test(ua) || (browser === "Other" && os === "Other")) {
+      return res.status(200).json({ success: true, ignored: "bot" });
+    }
 
     const rawIp = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
     const ip = rawIp ? rawIp.replace(/^::ffff:/, "") : "anonymous";

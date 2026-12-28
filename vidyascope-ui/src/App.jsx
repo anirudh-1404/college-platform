@@ -270,16 +270,14 @@ const App = () => {
   }, [location.pathname, location.search])
 
   // Automatic Website Traffic & Visitor Telemetry
+  // (College detail pages track themselves with full collegeName in CollegeDetailPage.jsx to avoid double-counting)
   useEffect(() => {
     const p = location.pathname
-    let pageType = 'other'
-    let collegeId = null
+    if (p.startsWith('/colleges/')) return
 
+    let pageType = 'other'
     if (p === '/') pageType = 'home'
-    else if (p.startsWith('/colleges/')) {
-      pageType = 'college_detail'
-      collegeId = p.replace('/colleges/', '').split('/')[0]
-    } else if (p === '/colleges') pageType = 'college_listing'
+    else if (p === '/colleges') pageType = 'college_listing'
     else if (p === '/courses') pageType = 'courses'
     else if (p === '/exams') pageType = 'exams'
     else if (p === '/compare') pageType = 'compare'
@@ -293,7 +291,7 @@ const App = () => {
       path: p,
       pageTitle: document.title,
       pageType,
-      collegeId,
+      collegeId: null,
     })
   }, [location.pathname])
 
