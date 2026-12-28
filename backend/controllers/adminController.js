@@ -12,6 +12,14 @@ import { TrafficLog } from "../models/TrafficLog.js";
 import { updateCollegeAccountEmail } from "../utils/collegeEmailHelper.js";
 
 // 1. ANALYTICS METRICS
+// Exclude automated crawlers and known headless cloud bots from Admin analytics (without deleting raw logs)
+const HUMAN_TRAFFIC_FILTER = {
+  $and: [
+    { $nor: [{ browser: "Other", os: "Other" }] },
+    { ip: { $nin: ["34.31.25.14", "54.183.149.156", "13.57.148.235"] } },
+  ],
+};
+
 export const getAdminAnalytics = async (req, res) => {
   try {
     const totalColleges = await College.countDocuments();
@@ -27,10 +35,13 @@ export const getAdminAnalytics = async (req, res) => {
     const totalInquiries = await Inquiry.countDocuments();
     const newInquiries = await Inquiry.countDocuments({ status: "new" });
 
-    const totalViews = await TrafficLog.countDocuments();
+    const totalViews = await TrafficLog.countDocuments(HUMAN_TRAFFIC_FILTER);
     const now = new Date();
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const todayViews = await TrafficLog.countDocuments({ timestamp: { $gte: startOfToday } });
+    const todayViews = await TrafficLog.countDocuments({
+      ...HUMAN_TRAFFIC_FILTER,
+      timestamp: { $gte: startOfToday },
+    });
 
     return res.status(200).json({
       success: true,
@@ -59,6 +70,7 @@ export const getTrafficAnalytics = async (req, res) => {
   try {
     const now = new Date();
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const todayHumanFilter = { ...HUMAN_TRAFFIC_FILTER, timestamp: { $gte: startOfToday } };
 
     const [
       totalPageViews,
@@ -69,19 +81,20 @@ export const getTrafficAnalytics = async (req, res) => {
       recentVisitors,
       deviceAgg,
     ] = await Promise.all([
-      TrafficLog.countDocuments(),
-      TrafficLog.countDocuments({ timestamp: { $gte: startOfToday } }),
-      TrafficLog.distinct("ip"),
-      TrafficLog.distinct("ip", { timestamp: { $gte: startOfToday } }),
+      TrafficLog.countDocuments(HUMAN_TRAFFIC_FILTER),
+      TrafficLog.countDocuments(todayHumanFilter),
+      TrafficLog.distinct("ip", HUMAN_TRAFFIC_FILTER),
+      TrafficLog.distinct("ip", todayHumanFilter),
       College.find({ profileStatus: "published" })
         .sort({ views: -1 })
         .limit(10)
         .select("name shortName slug stream locationContact rating views rankings"),
-      TrafficLog.find()
+      TrafficLog.find(HUMAN_TRAFFIC_FILTER)
         .sort({ timestamp: -1 })
         .limit(30)
         .select("path pageTitle pageType collegeName ip device browser os referrer timestamp"),
       TrafficLog.aggregate([
+        { $match: HUMAN_TRAFFIC_FILTER },
         { $group: { _id: "$device", count: { $sum: 1 } } },
       ]),
     ]);
