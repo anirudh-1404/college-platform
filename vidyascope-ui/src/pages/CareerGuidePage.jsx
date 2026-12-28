@@ -17,6 +17,85 @@ import {
 import { motion, AnimatePresence } from 'framer-motion'
 import { publicApi } from '../api/publicApi'
 import { fadeInUp, staggerContainer, cardVariant } from '../utils/animations'
+import { usePageSEO, SITE_BASE_URL } from '../utils/seo'
+import ShareBar from '../components/common/ShareBar'
+
+// Lightweight renderer for structured editorial career guide content (## headings, bullets, **bold**)
+const renderInlineBold = (text) => {
+  const parts = String(text || '').split(/(\*\*[^*]+\*\*)/g)
+  return parts.map((part, idx) =>
+    part.startsWith('**') && part.endsWith('**') ? (
+      <strong key={idx} className="font-bold text-slate-900">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      <React.Fragment key={idx}>{part}</React.Fragment>
+    )
+  )
+}
+
+const renderGuideContent = (rawContent) => {
+  if (!rawContent || !String(rawContent).trim()) return null
+  const blocks = String(rawContent)
+    .trim()
+    .split(/\n\s*\n/)
+    .map((b) => b.trim())
+    .filter(Boolean)
+
+  return (
+    <div className="space-y-6 pt-2">
+      {blocks.map((block, idx) => {
+        const lines = block.split('\n').map((l) => l.trim()).filter(Boolean)
+        if (lines.length === 0) return null
+
+        // Block starting with ## Heading (optionally followed by paragraph or list lines)
+        let heading = null
+        let bodyLines = lines
+        if (lines[0].startsWith('## ')) {
+          heading = lines[0].replace(/^##\s+/, '').trim()
+          bodyLines = lines.slice(1)
+        }
+
+        const isBulletList = bodyLines.length > 0 && bodyLines.every((l) => l.startsWith('- ') || /^\d+\.\s+/.test(l))
+        const introLines = []
+        const listLines = []
+        if (!isBulletList) {
+          bodyLines.forEach((l) => {
+            if (l.startsWith('- ') || /^\d+\.\s+/.test(l)) listLines.push(l)
+            else introLines.push(l)
+          })
+        } else {
+          listLines.push(...bodyLines)
+        }
+
+        return (
+          <div key={idx} className="space-y-2.5">
+            {heading && (
+              <h2 className="font-serif text-lg sm:text-xl font-bold text-slate-950 tracking-tight">
+                {heading}
+              </h2>
+            )}
+            {introLines.length > 0 && (
+              <p className="text-sm text-slate-700 leading-relaxed">
+                {renderInlineBold(introLines.join(' '))}
+              </p>
+            )}
+            {listLines.length > 0 && (
+              <ul className="space-y-2 pl-1">
+                {listLines.map((item, liIdx) => (
+                  <li key={liIdx} className="flex items-start gap-2.5 text-sm text-slate-700 leading-relaxed">
+                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#033C8D] shrink-0" />
+                    <span>{renderInlineBold(item.replace(/^-\s+|^\d+\.\s+/, ''))}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
 
 const CATEGORIES = [
   'All Disciplines',
@@ -109,6 +188,71 @@ const CareerGuidePage = ({
     )
   }, [guides, selectedGuideId])
 
+  // Dynamic per-guide SEO + Article & BreadcrumbList JSON-LD
+  const careerSeo = useMemo(() => {
+    if (currentGuide) {
+      const slug = currentGuide.slug || currentGuide.id || currentGuide._id
+      const canonicalPath = `/career-guide?id=${encodeURIComponent(slug)}`
+      return {
+        title: `${currentGuide.title} — Career Roadmap, Salary & Exams in India | VidyaScope`,
+        description: (
+          currentGuide.summary ||
+          currentGuide.shortDescription ||
+          `Step-by-step roadmap, entrance exams, and real salary outlook for ${currentGuide.title} in India.`
+        ).slice(0, 160),
+        canonicalPath,
+        image: currentGuide.image || undefined,
+        type: 'article',
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'Article',
+              headline: currentGuide.title,
+              description: currentGuide.summary || currentGuide.shortDescription,
+              image: currentGuide.image || undefined,
+              author: {
+                '@type': 'Organization',
+                name: currentGuide.author || 'VidyaScope Editorial',
+              },
+              publisher: {
+                '@type': 'Organization',
+                name: 'VidyaScope',
+                url: SITE_BASE_URL,
+              },
+              mainEntityOfPage: `${SITE_BASE_URL}${canonicalPath}`,
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_BASE_URL },
+                { '@type': 'ListItem', position: 2, name: 'Career Guidance', item: `${SITE_BASE_URL}/career-guide` },
+                { '@type': 'ListItem', position: 3, name: currentGuide.title, item: `${SITE_BASE_URL}${canonicalPath}` },
+              ],
+            },
+          ],
+        },
+      }
+    }
+
+    return {
+      title: 'Career Roadmaps & Guides for Indian Students | VidyaScope',
+      description:
+        'Honest, step-by-step career roadmaps covering entrance exams, college choices, real salary bands, and long-term growth across Engineering, MBA, CA, Medicine, Law, Design & Sciences.',
+      canonicalPath: '/career-guide',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_BASE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Career Guidance', item: `${SITE_BASE_URL}/career-guide` },
+        ],
+      },
+    }
+  }, [currentGuide])
+
+  usePageSEO(careerSeo)
+
   return (
     <div className="min-h-screen bg-slate-50/50 pb-20">
       {/* 1. Breadcrumb Bar */}
@@ -190,26 +334,34 @@ const CareerGuidePage = ({
 
               {/* Header */}
               <div className="space-y-2 pb-6 border-b border-slate-100">
-                <div className="flex items-center gap-2 text-xs text-slate-500 flex-wrap">
-                  <span className="font-semibold text-brand-primary">{currentGuide.category}</span>
-                  {currentGuide.date && (
-                    <>
-                      <span>•</span>
-                      <span>{currentGuide.date}</span>
-                    </>
-                  )}
-                  {currentGuide.readTime && (
-                    <>
-                      <span>•</span>
-                      <span>{currentGuide.readTime}</span>
-                    </>
-                  )}
-                  {currentGuide.author && (
-                    <>
-                      <span>•</span>
-                      <span>By {currentGuide.author}</span>
-                    </>
-                  )}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs text-slate-500 flex-wrap">
+                    <span className="font-semibold text-brand-primary">{currentGuide.category}</span>
+                    {currentGuide.date && (
+                      <>
+                        <span>•</span>
+                        <span>{currentGuide.date}</span>
+                      </>
+                    )}
+                    {currentGuide.readTime && (
+                      <>
+                        <span>•</span>
+                        <span>{currentGuide.readTime}</span>
+                      </>
+                    )}
+                    {currentGuide.author && (
+                      <>
+                        <span>•</span>
+                        <span>By {currentGuide.author}</span>
+                      </>
+                    )}
+                  </div>
+                  <ShareBar
+                    compact
+                    title={currentGuide.title}
+                    text={`Read this career roadmap on ${currentGuide.title} (exams, colleges & real salary in India) on VidyaScope:`}
+                    url={`${SITE_BASE_URL}/career-guide?id=${encodeURIComponent(currentGuide.slug || currentGuide.id || currentGuide._id)}`}
+                  />
                 </div>
                 <h1 className="font-serif text-3xl sm:text-4xl font-bold text-text-primary">
                   {currentGuide.title}
@@ -295,6 +447,13 @@ const CareerGuidePage = ({
                 </div>
               </div>
 
+              {/* In-Depth Editorial Guide Content */}
+              {currentGuide.content && (
+                <div className="pt-2 pb-2 border-b border-slate-100">
+                  {renderGuideContent(currentGuide.content)}
+                </div>
+              )}
+
               {/* Top Recruiters */}
               {currentGuide.topRecruiters && currentGuide.topRecruiters.length > 0 && (
                 <div className="space-y-3 pt-2">
@@ -348,10 +507,10 @@ const CareerGuidePage = ({
             <div className="bg-white border border-border-color rounded-2xl p-6 sm:p-8 space-y-4 shadow-card">
               <div className="max-w-2xl">
                 <h1 className="font-serif text-2xl sm:text-3xl font-bold text-text-primary">
-                  Career Roadmaps & Higher Education Pathways
+                  Career Roadmaps &amp; Higher Education Guides
                 </h1>
                 <p className="text-xs sm:text-sm text-text-secondary mt-1">
-                  Structured educational roadmaps, starting compensation benchmarks, and prerequisite degrees curated for high-growth careers.
+                  Honest, step-by-step roadmaps covering entrance exams, college choices, real fresher-to-senior salary bands, and career trade-offs in India.
                 </p>
               </div>
 
@@ -472,8 +631,8 @@ const CareerGuidePage = ({
                 </h3>
                 <p className="text-xs text-slate-500 max-w-sm mx-auto font-normal">
                   {loading
-                    ? 'Fetching live career guidance data from central database...'
-                    : 'The central administration authority will publish verified career guides and educational roadmaps here.'}
+                    ? 'Loading career guides...'
+                    : 'No career guides match your current filter. Try another discipline or clear your search.'}
                 </p>
               </div>
             )}

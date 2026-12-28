@@ -86,7 +86,7 @@ const App = () => {
   // Route-level SEO + Homepage WebSite & FAQPage JSON-LD (detail/exam pages manage their own granular SEO)
   const routeSeo = useMemo(() => {
     const p = location.pathname
-    if (p.startsWith('/colleges/') || p.startsWith('/blogs/') || p === '/exams') {
+    if (p.startsWith('/colleges/') || p.startsWith('/blogs/') || p === '/exams' || p === '/career-guide') {
       return { skip: true }
     }
     if (p === '/') {

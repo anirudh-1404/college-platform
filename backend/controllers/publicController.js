@@ -959,8 +959,23 @@ export const getDynamicSitemap = async (req, res) => {
         lastmod: formatDate(ex.updatedAt || ex.createdAt),
       }));
 
+    // 4. Fetch all published career roadmaps dynamically
+    const publishedCareerGuides = await CareerGuide.find(
+      { published: true },
+      { slug: 1, updatedAt: 1, createdAt: 1 }
+    ).lean();
+
+    const careerGuidePages = (publishedCareerGuides || [])
+      .filter((g) => g && g.slug)
+      .map((g) => ({
+        loc: `${baseUrl}/career-guide?id=${encodeURIComponent(g.slug)}`,
+        priority: "0.8",
+        changefreq: "monthly",
+        lastmod: formatDate(g.updatedAt || g.createdAt),
+      }));
+
     // Combine all URLs
-    const allUrls = [...staticPages, ...collegePages, ...blogPages, ...examPages];
+    const allUrls = [...staticPages, ...collegePages, ...blogPages, ...examPages, ...careerGuidePages];
 
     const xmlUrls = allUrls
       .map(
