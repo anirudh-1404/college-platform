@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   ChevronRight, ChevronLeft, X, Maximize2, Home, MapPin, Star, Heart,
@@ -43,6 +43,8 @@ const CollegeDetailPage = ({
   const [lightboxIndex, setLightboxIndex] = useState(null)
   const [heroSlideIndex, setHeroSlideIndex] = useState(0)
   const [similarColleges, setSimilarColleges] = useState([])
+  const similarCarouselRef = useRef(null)
+  const isSimilarPausedRef = useRef(false)
 
   // Reset hero slider when navigating to a different college
   useEffect(() => {
@@ -224,7 +226,7 @@ const CollegeDetailPage = ({
             const keys = [item.slug, item.id, item._id].filter(Boolean).map((v) => String(v).toLowerCase())
             return !keys.some((k) => currentKeys.has(k))
           })
-          .slice(0, 4)
+          .slice(0, 10)
         setSimilarColleges(filtered)
       })
       .catch(() => {
@@ -235,6 +237,35 @@ const CollegeDetailPage = ({
       cancelled = true
     }
   }, [college?.slug, college?.id, college?._id, college?.stream, effectiveCollegeId])
+
+  // Smooth continuous right-to-left auto-scroll for Similar Colleges carousel (pauses on hover/touch)
+  useEffect(() => {
+    const el = similarCarouselRef.current
+    if (!el || similarColleges.length < 4) return
+
+    let frameId
+    const step = () => {
+      if (!isSimilarPausedRef.current && el) {
+        const halfWidth = el.scrollWidth / 2
+        if (halfWidth > 0) {
+          el.scrollLeft += 0.65
+          if (el.scrollLeft >= halfWidth) {
+            el.scrollLeft -= halfWidth
+          }
+        }
+      }
+      frameId = window.requestAnimationFrame(step)
+    }
+
+    frameId = window.requestAnimationFrame(step)
+    return () => window.cancelAnimationFrame(frameId)
+  }, [similarColleges])
+
+  const scrollSimilarBy = (delta) => {
+    const el = similarCarouselRef.current
+    if (!el) return
+    el.scrollBy({ left: delta, behavior: 'smooth' })
+  }
 
   // Dynamic per-college SEO + CollegeOrUniversity & BreadcrumbList JSON-LD
   const collegeSeo = useMemo(() => {
@@ -1439,31 +1470,77 @@ const CollegeDetailPage = ({
               </div>
             </div>
           </div>
+        </div>
 
-          {/* ================= SIMILAR COLLEGES STRIP (INTERNAL LINKING & DISCOVERY) ================= */}
-          {similarColleges.length > 0 && (
-            <section className="mt-10 sm:mt-12 pt-8 border-t border-slate-200/80">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#033C8D]">
-                    Keep Exploring
-                  </span>
-                  <h2 className="text-lg sm:text-xl font-extrabold text-slate-950 tracking-tight capitalize mt-0.5">
-                    Similar {college.stream} Colleges
-                  </h2>
-                </div>
+        {/* ================= SIMILAR COLLEGES FULL-WIDTH CAROUSEL ================= */}
+        {similarColleges.length > 0 && (
+          <section className="mt-12 sm:mt-14 pt-8 border-t border-slate-200/80">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#033C8D]">
+                  Keep Exploring
+                </span>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight capitalize mt-0.5">
+                  Similar {college.stream} Colleges
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-3 self-start sm:self-auto">
                 <button
                   type="button"
                   onClick={() => onNavigateListing && onNavigateListing(college.stream)}
-                  className="text-xs font-bold text-[#033C8D] hover:underline inline-flex items-center gap-1 cursor-pointer self-start sm:self-auto"
+                  className="text-xs font-bold text-[#033C8D] hover:underline inline-flex items-center gap-1 cursor-pointer"
                 >
                   <span>View all {college.stream} colleges</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {similarColleges.map((item) => {
+                <div className="hidden sm:flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => scrollSimilarBy(-310)}
+                    aria-label="Scroll similar colleges left"
+                    className="w-8 h-8 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 hover:text-[#033C8D] flex items-center justify-center shadow-2xs transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollSimilarBy(310)}
+                    aria-label="Scroll similar colleges right"
+                    className="w-8 h-8 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 hover:text-[#033C8D] flex items-center justify-center shadow-2xs transition-colors cursor-pointer"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative">
+              {/* Soft Left & Right Edge Fades (cards emerge from right edge under Admissions box & glide to left edge) */}
+              <div className="pointer-events-none hidden sm:block absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-slate-50 to-transparent z-10" />
+              <div className="pointer-events-none hidden sm:block absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-slate-50 to-transparent z-10" />
+
+              <div
+                ref={similarCarouselRef}
+                onMouseEnter={() => {
+                  isSimilarPausedRef.current = true
+                }}
+                onMouseLeave={() => {
+                  isSimilarPausedRef.current = false
+                }}
+                onTouchStart={() => {
+                  isSimilarPausedRef.current = true
+                }}
+                onTouchEnd={() => {
+                  isSimilarPausedRef.current = false
+                }}
+                className="flex gap-4 sm:gap-5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {(similarColleges.length >= 4
+                  ? [...similarColleges, ...similarColleges]
+                  : similarColleges
+                ).map((item, idx) => {
                   const itemSlug = item.slug || item.id || item._id
                   const itemNirf = formatNirfBadge(item.nirfRank)
                   const itemNaac = formatNaacBadge(item.naacGrade)
@@ -1471,14 +1548,14 @@ const CollegeDetailPage = ({
                   const itemAvg = getCleanMetric(item.avgPackage)
                   return (
                     <div
-                      key={itemSlug}
+                      key={`${itemSlug}-${idx}`}
                       onClick={() => {
                         if (onSelectCollege) onSelectCollege(itemSlug)
                         else navigate(`/colleges/${itemSlug}`)
                       }}
-                      className="group bg-white border border-slate-200 hover:border-[#033C8D]/50 rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer flex flex-col"
+                      className="group w-[268px] sm:w-[290px] shrink-0 bg-white border border-slate-200/90 hover:border-[#033C8D]/50 rounded-2xl overflow-hidden shadow-2xs hover:shadow-lg transition-all duration-300 cursor-pointer flex flex-col"
                     >
-                      <div className="relative h-32 bg-slate-100 overflow-hidden">
+                      <div className="relative h-40 bg-slate-100 overflow-hidden">
                         {item.image ? (
                           <img
                             src={item.image}
@@ -1488,37 +1565,53 @@ const CollegeDetailPage = ({
                           />
                         ) : (
                           <div className="w-full h-full bg-gradient-to-br from-[#061A3A] to-[#033C8D] flex items-center justify-center text-white/80">
-                            <GraduationCap className="h-8 w-8" />
+                            <GraduationCap className="h-9 w-9" />
                           </div>
                         )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/45 via-transparent to-transparent pointer-events-none" />
                         {(itemNirf || itemNaac) && (
-                          <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-white/95 text-[#033C8D] text-[10px] font-bold shadow-xs">
+                          <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-md bg-white/95 text-[#033C8D] text-[11px] font-bold shadow-xs">
                             {itemNirf || itemNaac}
                           </span>
                         )}
+                        {item.ownership && (
+                          <span className="absolute bottom-2.5 left-3 px-2 py-0.5 rounded-md bg-slate-950/75 text-white text-[10px] font-semibold backdrop-blur-xs">
+                            {item.ownership}
+                          </span>
+                        )}
                       </div>
-                      <div className="p-3.5 flex flex-col flex-1 justify-between gap-2.5">
+
+                      <div className="p-4 flex flex-col flex-1 justify-between gap-3">
                         <div>
-                          <h3 className="text-sm font-bold text-slate-950 group-hover:text-[#033C8D] transition-colors line-clamp-2 leading-snug">
+                          <h3 className="text-[15px] font-bold text-slate-950 group-hover:text-[#033C8D] transition-colors line-clamp-2 leading-snug">
                             {item.name}
                           </h3>
                           {item.location && (
-                            <p className="mt-1 text-[11px] text-slate-500 flex items-center gap-1 truncate">
-                              <MapPin className="h-3 w-3 text-[#033C8D] shrink-0" />
+                            <p className="mt-1.5 text-xs text-slate-500 flex items-center gap-1.5 truncate">
+                              <MapPin className="h-3.5 w-3.5 text-[#033C8D] shrink-0" />
                               <span className="truncate">{item.location}</span>
                             </p>
                           )}
                         </div>
+
                         {(itemFees || itemAvg) && (
-                          <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">
-                            {itemAvg ? (
-                              <span className="font-bold text-emerald-700 truncate">Avg {itemAvg}</span>
-                            ) : (
-                              <span className="text-slate-400">Fees</span>
-                            )}
-                            {itemFees && (
-                              <span className="font-bold text-slate-800 truncate">{itemFees}</span>
-                            )}
+                          <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+                            <div className="min-w-0">
+                              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                Avg Package
+                              </p>
+                              <p className="text-xs font-extrabold text-emerald-700 truncate mt-0.5">
+                                {itemAvg || '—'}
+                              </p>
+                            </div>
+                            <div className="min-w-0 text-right">
+                              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                Total Fees
+                              </p>
+                              <p className="text-xs font-extrabold text-slate-900 truncate mt-0.5">
+                                {itemFees || '—'}
+                              </p>
+                            </div>
                           </div>
                         )}
                       </div>
@@ -1526,9 +1619,9 @@ const CollegeDetailPage = ({
                   )
                 })}
               </div>
-            </section>
-          )}
-        </div>
+            </div>
+          </section>
+        )}
       </div>
 
       {/* ================= MOBILE STICKY BOTTOM ACTION BAR ================= */}
