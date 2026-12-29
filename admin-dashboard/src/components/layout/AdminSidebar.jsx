@@ -19,6 +19,7 @@ import {
   BookOpen,
   Globe,
   X,
+  BellRing,
 } from 'lucide-react'
 import logoImg from '../../assets/logo.png'
 import { usePortalUrls } from '../../data/portalNavigation'
@@ -30,6 +31,7 @@ const AdminSidebar = ({
   underReviewCount = 0,
   usersCount = 0,
   newInquiriesCount = 0,
+  newPopupLeadsCount = 0,
   currentUser,
   onLogout,
   isMobileOpen,
@@ -81,6 +83,13 @@ const AdminSidebar = ({
           label: 'Contact Inquiries',
           icon: MessageSquare,
           badge: newInquiriesCount > 0 ? newInquiriesCount : null,
+          badgeVariant: 'danger',
+        },
+        {
+          id: 'notification-popup',
+          label: 'Notification Popup',
+          icon: BellRing,
+          badge: newPopupLeadsCount > 0 ? newPopupLeadsCount : null,
           badgeVariant: 'danger',
         },
         {

@@ -60,7 +60,9 @@ export async function sendInquiryNotificationEmail(inquiryData) {
   } = inquiryData;
 
   const sourceLabel =
-    source === "counseling_page"
+    source === "welcome_popup"
+      ? "Website Welcome Popup"
+      : source === "counseling_page"
       ? "Counseling Page Form"
       : source === "brochure_download"
       ? "Brochure Request"

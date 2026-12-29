@@ -11,6 +11,7 @@ import ExamManagementPage from './pages/ExamManagementPage'
 import PlatformDataManagementPage from './pages/PlatformDataManagementPage'
 import AuditLogPage from './pages/AuditLogPage'
 import ContactInquiriesPage from './pages/ContactInquiriesPage'
+import NotificationPopupPage from './pages/NotificationPopupPage'
 import LiveIntelManagementPage from './pages/LiveIntelManagementPage'
 import BlogsManagementPage from './pages/BlogsManagementPage'
 import SettingsPage from './pages/SettingsPage'
@@ -200,6 +201,8 @@ function App() {
         return 'Registration Verification Queue'
       case 'inquiries':
         return 'Contact Inquiries & Student Leads'
+      case 'notification-popup':
+        return 'Notification Popup Submissions'
       case 'profiles':
         return 'College Profiles & CMS Editorial Review'
       case 'published-colleges':
@@ -250,6 +253,7 @@ function App() {
         underReviewCount={profiles.filter((p) => p.profileStatus === 'under_review').length}
         usersCount={users.length}
         newInquiriesCount={analytics.newInquiries || 0}
+        newPopupLeadsCount={analytics.newPopupLeads || 0}
         currentUser={authState.user}
         onLogout={handleLogout}
         isMobileOpen={isMobileSidebarOpen}
@@ -300,6 +304,10 @@ function App() {
 
           {activePage === 'inquiries' && (
             <ContactInquiriesPage />
+          )}
+
+          {activePage === 'notification-popup' && (
+            <NotificationPopupPage />
           )}
 
           {(activePage === 'profiles' || activePage === 'published-colleges') && (

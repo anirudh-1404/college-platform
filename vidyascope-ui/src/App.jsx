@@ -13,6 +13,7 @@ import Testimonials from './components/Testimonials'
 import BlogSection from './components/BlogSection'
 import Footer from './components/Footer'
 import CounselingModal from './components/CounselingModal'
+import WelcomeGuidancePopup from './components/WelcomeGuidancePopup'
 import CompareTray from './components/CompareTray'
 import HeartSaveAnimation from './components/HeartSaveAnimation'
 import TopProgressBar from './components/common/TopProgressBar'
@@ -653,6 +654,9 @@ const App = () => {
           setCounselingContext(null)
         }}
       />
+
+      {/* Auto-Open Website Visit & Reload Guidance Popup */}
+      <WelcomeGuidancePopup />
 
       {/* Floating Bottom-Right Compare Drawer */}
       {location.pathname !== '/compare' && (

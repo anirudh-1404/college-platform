@@ -515,6 +515,7 @@ export const adminService = {
       const query = new URLSearchParams()
       if (params.status && params.status !== 'all') query.append('status', params.status)
       if (params.stream && params.stream !== 'all') query.append('stream', params.stream)
+      if (params.source && params.source !== 'all') query.append('source', params.source)
       if (params.search) query.append('search', params.search)
 
       const res = await fetch(`${API_BASE_URL}/inquiries?${query.toString()}`, {

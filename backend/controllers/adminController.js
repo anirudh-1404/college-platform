@@ -34,6 +34,7 @@ export const getAdminAnalytics = async (req, res) => {
 
     const totalInquiries = await Inquiry.countDocuments();
     const newInquiries = await Inquiry.countDocuments({ status: "new" });
+    const newPopupLeads = await Inquiry.countDocuments({ status: "new", source: "welcome_popup" });
 
     const totalViews = await TrafficLog.countDocuments(HUMAN_TRAFFIC_FILTER);
     const now = new Date();
@@ -55,6 +56,7 @@ export const getAdminAnalytics = async (req, res) => {
         totalUsers: totalAdmins,
         totalInquiries,
         newInquiries,
+        newPopupLeads,
         totalViews,
         todayViews,
       },
@@ -1101,8 +1103,13 @@ export const deleteAdminExam = async (req, res) => {
 // 7. INQUIRIES & STUDENT LEADS MANAGEMENT
 export const getAdminInquiries = async (req, res) => {
   try {
-    const { status, stream, search } = req.query;
-    const filter = {};
+    const { status, stream, search, source } = req.query;
+    const baseFilter = {};
+    if (source && source !== "all") {
+      baseFilter.source = source;
+    }
+
+    const filter = { ...baseFilter };
 
     if (status && status !== "all") {
       filter.status = status;
@@ -1119,17 +1126,19 @@ export const getAdminInquiries = async (req, res) => {
         { phone: regex },
         { email: regex },
         { collegeName: regex },
+        { stream: regex },
+        { preferredLocation: regex },
       ];
     }
 
     const inquiries = await Inquiry.find(filter).sort({ createdAt: -1 });
     const counts = {
-      all: await Inquiry.countDocuments(),
-      new: await Inquiry.countDocuments({ status: "new" }),
-      contacted: await Inquiry.countDocuments({ status: "contacted" }),
-      in_progress: await Inquiry.countDocuments({ status: "in_progress" }),
-      enrolled: await Inquiry.countDocuments({ status: "enrolled" }),
-      closed: await Inquiry.countDocuments({ status: "closed" }),
+      all: await Inquiry.countDocuments(baseFilter),
+      new: await Inquiry.countDocuments({ ...baseFilter, status: "new" }),
+      contacted: await Inquiry.countDocuments({ ...baseFilter, status: "contacted" }),
+      in_progress: await Inquiry.countDocuments({ ...baseFilter, status: "in_progress" }),
+      enrolled: await Inquiry.countDocuments({ ...baseFilter, status: "enrolled" }),
+      closed: await Inquiry.countDocuments({ ...baseFilter, status: "closed" }),
     };
 
     return res.status(200).json({
