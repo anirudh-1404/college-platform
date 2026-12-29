@@ -32,6 +32,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion'
 import { publicApi } from '../api/publicApi'
 import { fadeInUp } from '../utils/animations'
+import { hasRealCollegeImage } from '../utils/collegeDisplay'
 
 // Automatic icon, color & label resolver for any stream from DB
 const STREAM_LABELS = {
@@ -180,10 +181,11 @@ const ExploreStreams = ({ onSelectStream, onNavigateListing, onSelectCollege }) 
     )
   }, [colleges, activeFilter])
 
-  const displayedColleges = useMemo(
-    () => filteredColleges.slice(0, COLLEGES_PER_FILTER),
-    [filteredColleges]
-  )
+  const displayedColleges = useMemo(() => {
+    const withRealPhotos = filteredColleges.filter(hasRealCollegeImage)
+    const pool = withRealPhotos.length > 0 ? withRealPhotos : filteredColleges
+    return pool.slice(0, COLLEGES_PER_FILTER)
+  }, [filteredColleges])
 
   const navigateToListingWithFilter = (streamId) => {
     setIsMoreOpen(false)

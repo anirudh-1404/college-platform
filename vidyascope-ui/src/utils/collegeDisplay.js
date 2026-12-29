@@ -56,3 +56,14 @@ export const formatNaacBadge = (naacGrade) => {
   if (/aicte/i.test(clean)) return 'AICTE'
   return clean.split('(')[0].trim().slice(0, 14) || null
 }
+
+/**
+ * Returns true only when a college has a real campus photo (excluding empty URLs
+ * and auto-generated Cloudinary text/colorize "Campus photo coming soon" banners).
+ */
+export const hasRealCollegeImage = (college) => {
+  const url = String(college?.image || '').trim()
+  if (!url) return false
+  if (/e_colorize:|l_text:|coming[%20_+ -]*soon|placeholder/i.test(url)) return false
+  return true
+}
