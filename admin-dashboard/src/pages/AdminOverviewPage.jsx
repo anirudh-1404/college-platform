@@ -25,6 +25,7 @@ import {
   Smartphone,
   Tablet,
   Radio,
+  MapPin,
 } from 'lucide-react'
 import AdminStatusBadge from '../components/common/AdminStatusBadge'
 
@@ -137,6 +138,7 @@ const AdminOverviewPage = ({
   }, [trafficData.topColleges, profiles])
 
   const recentVisitorsList = trafficData.recentVisitors || []
+  const regionBreakdownList = trafficData.regionBreakdown || []
   const maxViews = useMemo(() => {
     const counts = topCollegesList.map((c) => c.views || 0)
     return Math.max(...counts, 1)
@@ -586,8 +588,11 @@ const AdminOverviewPage = ({
                 </div>
               ) : (
                 <div className="divide-y divide-slate-100 mt-2 max-h-[380px] overflow-y-auto pr-1">
-                  {recentVisitorsList.slice(0, 10).map((v) => {
+                  {recentVisitorsList.slice(0, 20).map((v) => {
                     const isCollege = Boolean(v.collegeName || v.pageType === 'college_detail')
+                    const locationLabel = v.city
+                      ? (v.state && v.state !== v.city ? `${v.city}, ${v.state}` : v.city)
+                      : ''
                     return (
                       <div key={v.id || v._id} className="py-2.5 flex items-start justify-between gap-3 text-xs">
                         <div className="min-w-0 flex-1">
@@ -604,12 +609,24 @@ const AdminOverviewPage = ({
                               </>
                             )}
                           </div>
-                          <div className="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5 font-medium flex-wrap">
-                            <span className="px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-semibold">
+                          <div className="flex items-center gap-1.5 text-[10px] text-slate-400 mt-1 font-medium flex-wrap">
+                            {locationLabel && (
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 text-[#033C8D] font-bold border border-blue-100">
+                                <MapPin className="h-2.5 w-2.5 shrink-0" />
+                                {locationLabel}
+                              </span>
+                            )}
+                            <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">
                               {v.device || 'Desktop'}
                             </span>
                             <span>•</span>
                             <span>{v.browser || 'Web'}</span>
+                            {v.isp && (
+                              <>
+                                <span>•</span>
+                                <span className="text-slate-500 truncate max-w-[140px]">{v.isp}</span>
+                              </>
+                            )}
                             {v.referrer && v.referrer !== 'Direct' && (
                               <>
                                 <span>•</span>
@@ -634,6 +651,52 @@ const AdminOverviewPage = ({
             </div>
           </div>
         </div>
+
+        {/* Audience by Region (City & State Breakdown) */}
+        {regionBreakdownList.length > 0 && (
+          <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-2xs">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-[#033C8D]" />
+                <h4 className="text-sm font-extrabold text-slate-900 tracking-tight">
+                  Audience by City &amp; Region
+                </h4>
+              </div>
+              <span className="text-xs text-slate-400 font-medium">
+                Bot-filtered IP geolocation
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+              {regionBreakdownList.map((reg, idx) => {
+                const label = reg.state && reg.state !== reg.city ? `${reg.city}, ${reg.state}` : reg.city
+                return (
+                  <div
+                    key={`${reg.city}-${reg.state}-${idx}`}
+                    className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/70 flex flex-col justify-between gap-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-xs font-extrabold text-slate-900 leading-snug">
+                        {label}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-blue-50 text-[#033C8D] text-[10px] font-bold shrink-0">
+                        {reg.uniqueVisitors} {reg.uniqueVisitors === 1 ? 'user' : 'users'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-slate-500">
+                      <span className="font-semibold text-slate-700">{reg.views} views</span>
+                      <span>
+                        {reg.lastSeen
+                          ? new Date(reg.lastSeen).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
+                          : ''}
+                      </span>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 3. Main Operational Workspace (Two Column Grid) */}

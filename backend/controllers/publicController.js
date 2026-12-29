@@ -805,6 +805,47 @@ function parseUserAgent(ua = "") {
 }
 
 // 12. TRACK PUBLIC TRAFFIC & VISITOR VIEW
+// Lightweight in-memory IP -> City/State/ISP cache (6 hours TTL) so repeated hits never slow down trackPublicView
+const ipGeoCache = new Map();
+const IP_GEO_TTL_MS = 6 * 60 * 60 * 1000;
+
+const resolveIpGeo = async (ip) => {
+  if (!ip || ip === "anonymous" || ip === "::1" || ip.startsWith("127.") || ip.startsWith("10.") || ip.startsWith("192.168.")) {
+    return { city: "", state: "", country: "India", isp: "" };
+  }
+  const cached = ipGeoCache.get(ip);
+  if (cached && Date.now() - cached.ts < IP_GEO_TTL_MS) {
+    return cached.data;
+  }
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1800);
+    const res = await fetch(
+      `http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,regionName,city,isp`,
+      { signal: controller.signal }
+    );
+    clearTimeout(timer);
+    const json = await res.json();
+    if (json && json.status === "success") {
+      const data = {
+        city: json.city || "",
+        state: json.regionName || "",
+        country: json.country || "India",
+        isp: json.isp || "",
+      };
+      ipGeoCache.set(ip, { ts: Date.now(), data });
+      if (ipGeoCache.size > 1000) {
+        const firstKey = ipGeoCache.keys().next().value;
+        ipGeoCache.delete(firstKey);
+      }
+      return data;
+    }
+  } catch {
+    // Non-blocking fallback
+  }
+  return { city: "", state: "", country: "India", isp: "" };
+};
+
 export const trackPublicView = async (req, res) => {
   try {
     const { path, pageTitle, pageType, collegeId, collegeName, referrer } = req.body;
@@ -861,6 +902,8 @@ export const trackPublicView = async (req, res) => {
       }
     }
 
+    const geo = await resolveIpGeo(ip);
+
     await TrafficLog.create({
       path: String(path).slice(0, 200),
       pageTitle: String(pageTitle || "").slice(0, 150),
@@ -872,6 +915,10 @@ export const trackPublicView = async (req, res) => {
       os,
       browser,
       referrer: cleanReferrer,
+      city: geo.city,
+      state: geo.state,
+      country: geo.country,
+      isp: geo.isp,
       timestamp: new Date(),
     });
 

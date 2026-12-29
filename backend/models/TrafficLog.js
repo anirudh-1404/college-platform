@@ -63,9 +63,17 @@ const trafficLogSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    state: {
+      type: String,
+      default: "",
+    },
     country: {
       type: String,
       default: "India",
+    },
+    isp: {
+      type: String,
+      default: "",
     },
     timestamp: {
       type: Date,

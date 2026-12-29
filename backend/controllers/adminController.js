@@ -80,6 +80,7 @@ export const getTrafficAnalytics = async (req, res) => {
       topColleges,
       recentVisitors,
       deviceAgg,
+      regionAgg,
     ] = await Promise.all([
       TrafficLog.countDocuments(HUMAN_TRAFFIC_FILTER),
       TrafficLog.countDocuments(todayHumanFilter),
@@ -92,10 +93,38 @@ export const getTrafficAnalytics = async (req, res) => {
       TrafficLog.find(HUMAN_TRAFFIC_FILTER)
         .sort({ timestamp: -1 })
         .limit(30)
-        .select("path pageTitle pageType collegeName ip device browser os referrer timestamp"),
+        .select("path pageTitle pageType collegeName ip device browser os referrer city state country isp timestamp"),
       TrafficLog.aggregate([
         { $match: HUMAN_TRAFFIC_FILTER },
         { $group: { _id: "$device", count: { $sum: 1 } } },
+      ]),
+      TrafficLog.aggregate([
+        {
+          $match: {
+            ...HUMAN_TRAFFIC_FILTER,
+            city: { $exists: true, $ne: "" },
+          },
+        },
+        {
+          $group: {
+            _id: { city: "$city", state: { $ifNull: ["$state", ""] } },
+            views: { $sum: 1 },
+            uniqueIps: { $addToSet: "$ip" },
+            lastSeen: { $max: "$timestamp" },
+          },
+        },
+        {
+          $project: {
+            _id: 0,
+            city: "$_id.city",
+            state: "$_id.state",
+            views: 1,
+            uniqueVisitors: { $size: "$uniqueIps" },
+            lastSeen: 1,
+          },
+        },
+        { $sort: { uniqueVisitors: -1, views: -1 } },
+        { $limit: 10 },
       ]),
     ]);
 
@@ -139,10 +168,15 @@ export const getTrafficAnalytics = async (req, res) => {
           browser: v.browser,
           os: v.os,
           referrer: v.referrer,
+          city: v.city || "",
+          state: v.state || "",
+          country: v.country || "India",
+          isp: v.isp || "",
           ip: v.ip,
           timestamp: v.timestamp,
         })),
         deviceBreakdown,
+        regionBreakdown: regionAgg || [],
       },
     });
   } catch (error) {
