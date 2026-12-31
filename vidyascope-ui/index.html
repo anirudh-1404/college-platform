@@ -13,9 +13,28 @@
   </script>
   <!-- End Google Tag Manager -->
   <title>VidyaScope — Compare Colleges, Fees, Cutoffs &amp; Placements in India</title>
-  <meta name="description" content="Compare 100+ verified colleges and universities across India by real course fees, NIRF rankings, NAAC grades, entrance exams, cutoffs, and placement records." />
+  <meta name="description" content="Compare 400+ verified colleges and universities across India by real course fees, NIRF rankings, NAAC grades, entrance exams, cutoffs, and placement records." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
-  <link rel="canonical" href="https://vidyascope.com/" />
+  <script>
+    (function () {
+      try {
+        var path = window.location.pathname || '/';
+        if (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
+        var params = new URLSearchParams(window.location.search);
+        var query = '';
+        if (path === '/exams' && params.get('exam')) {
+          query = '?exam=' + encodeURIComponent(params.get('exam'));
+        } else if (path === '/career-guide' && params.get('id')) {
+          query = '?id=' + encodeURIComponent(params.get('id'));
+        }
+        var canonicalHref = 'https://vidyascope.com' + path + query;
+        var link = document.createElement('link');
+        link.setAttribute('rel', 'canonical');
+        link.setAttribute('href', canonicalHref);
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+  </script>
   <link rel="icon" type="image/png" href="/logo.png" />
   <link rel="alternate icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
@@ -23,7 +42,6 @@
   <!-- Open Graph / WhatsApp / LinkedIn -->
   <meta property="og:site_name" content="VidyaScope" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://vidyascope.com/" />
   <meta property="og:title" content="VidyaScope — Compare Colleges, Fees, Cutoffs &amp; Placements in India" />
   <meta property="og:description" content="Compare verified colleges and universities across India with real fees, official NIRF ranks, entrance exams, and placement records." />
   <meta property="og:image" content="https://vidyascope.com/logo.png" />

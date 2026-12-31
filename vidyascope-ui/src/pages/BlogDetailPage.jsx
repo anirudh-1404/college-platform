@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { usePageSEO, SITE_BASE_URL } from '../utils/seo'
 import {
   ChevronRight,
   Home,
@@ -193,33 +194,61 @@ const BlogDetailPage = ({ onNavigateHome, onNavigateListing, onOpenCounseling, o
     }
   }, [slug])
 
-  // Dynamic Document Title and SEO Meta Description
-  useEffect(() => {
-    if (!blog) return
-    const originalTitle = document.title
-    const effectiveTitle = blog.seoTitle || `${blog.title} | VidyaScope`
-    document.title = effectiveTitle
-
-    let metaDesc = document.querySelector('meta[name="description"]')
-    const originalMeta = metaDesc ? metaDesc.getAttribute('content') : ''
-    const effectiveMeta = blog.metaDescription || blog.excerpt || ''
-
-    if (effectiveMeta) {
-      if (!metaDesc) {
-        metaDesc = document.createElement('meta')
-        metaDesc.setAttribute('name', 'description')
-        document.head.appendChild(metaDesc)
-      }
-      metaDesc.setAttribute('content', effectiveMeta)
-    }
-
-    return () => {
-      document.title = originalTitle
-      if (metaDesc && originalMeta) {
-        metaDesc.setAttribute('content', originalMeta)
+  // Dynamic per-blog SEO, self-referencing canonical, and BlogPosting JSON-LD
+  const blogSeo = useMemo(() => {
+    const canonicalSlug = blog?.slug || slug
+    const canonicalPath = canonicalSlug ? `/blogs/${canonicalSlug}` : '/blogs'
+    if (!blog) {
+      return {
+        title: 'Admission News & Guides | VidyaScope Blog',
+        canonicalPath,
+        type: 'article',
+        jsonLd: null,
       }
     }
-  }, [blog])
+    const title = blog.seoTitle || `${blog.title} | VidyaScope`
+    const description = (blog.metaDescription || blog.excerpt || blog.title || '').slice(0, 160)
+    return {
+      title,
+      description,
+      canonicalPath,
+      image: blog.coverImage || blog.image || undefined,
+      type: 'article',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'BlogPosting',
+            headline: blog.title,
+            description,
+            image: blog.coverImage || blog.image || undefined,
+            datePublished: blog.publishedAt || blog.createdAt,
+            dateModified: blog.updatedAt || blog.publishedAt || blog.createdAt,
+            author: {
+              '@type': 'Organization',
+              name: blog.author || 'VidyaScope Editorial',
+            },
+            publisher: {
+              '@type': 'Organization',
+              name: 'VidyaScope',
+              url: SITE_BASE_URL,
+            },
+            mainEntityOfPage: `${SITE_BASE_URL}${canonicalPath}`,
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_BASE_URL },
+              { '@type': 'ListItem', position: 2, name: 'Blogs', item: `${SITE_BASE_URL}/blogs` },
+              { '@type': 'ListItem', position: 3, name: blog.title, item: `${SITE_BASE_URL}${canonicalPath}` },
+            ],
+          },
+        ],
+      },
+    }
+  }, [blog, slug])
+
+  usePageSEO(blogSeo)
 
   // Fetch related blogs according to the blog's category
   useEffect(() => {

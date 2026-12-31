@@ -268,10 +268,18 @@ const CollegeDetailPage = ({
   }
 
   // Dynamic per-college SEO + CollegeOrUniversity & BreadcrumbList JSON-LD
+  // Always set self-referencing canonical immediately even before API finishes loading
   const collegeSeo = useMemo(() => {
-    if (!college) return { skip: true }
-    const slug = college.slug || college.id || effectiveCollegeId
+    const slug = college?.slug || college?.id || effectiveCollegeId
     const canonicalPath = `/colleges/${slug}`
+    if (!college) {
+      return {
+        skip: false,
+        title: 'College Profile — Fees, Cutoffs & Placements | VidyaScope',
+        canonicalPath,
+        jsonLd: null,
+      }
+    }
     const nirfBadge = formatNirfBadge(college.nirfRank)
     const naacBadge = formatNaacBadge(college.naacGrade)
     const fees = getCleanMetric(college.totalFees)

@@ -16,7 +16,12 @@ function upsertMeta(attrName, attrValue, content) {
 
 function upsertCanonical(href) {
   if (typeof document === 'undefined' || !href) return
-  let link = document.head.querySelector('link[rel="canonical"]')
+  const existing = document.head.querySelectorAll('link[rel="canonical"]')
+  let link = existing[0] || null
+  // Remove any duplicate canonical tags so Google always sees strictly one
+  for (let i = 1; i < existing.length; i++) {
+    existing[i].remove()
+  }
   if (!link) {
     link = document.createElement('link')
     link.setAttribute('rel', 'canonical')
@@ -60,7 +65,10 @@ export function usePageSEO({
   useEffect(() => {
     if (skip) return
 
-    const cleanPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`
+    let cleanPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`
+    if (cleanPath.length > 1 && cleanPath.endsWith('/')) {
+      cleanPath = cleanPath.slice(0, -1)
+    }
     const fullUrl = `${SITE_URL}${cleanPath}`
     const fullTitle = title || 'VidyaScope — Compare Colleges, Fees, Cutoffs & Placements in India'
     const fullDesc =
