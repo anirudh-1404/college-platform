@@ -99,6 +99,8 @@ export const AdminCollegeEditModal = ({
     image: '',
     seats: '',
     tagsStr: '',
+    seoTitle: '',
+    metaDescription: '',
 
     // Step 2: Location & Contact
     address: '',
@@ -249,6 +251,8 @@ export const AdminCollegeEditModal = ({
         image: college.image || '',
         seats: college.seats || '',
         tagsStr: tags.join(', '),
+        seoTitle: college.seoTitle || '',
+        metaDescription: college.metaDescription || '',
 
         // Location & Contact
         address: college.locationContact?.address || college.address || '',
@@ -515,6 +519,8 @@ export const AdminCollegeEditModal = ({
         website: formData.websiteUrl,
         seats: formData.seats,
         tags: tags.length ? tags : college.tags || [],
+        seoTitle: (formData.seoTitle || '').trim(),
+        metaDescription: (formData.metaDescription || '').trim(),
         profileStatus: formData.profileStatus,
 
         // Flat & Location contact
@@ -1234,6 +1240,78 @@ export const AdminCollegeEditModal = ({
                       aspectRatio="banner"
                       helperText="Paste URL or upload 16:9 campus hero banner"
                     />
+                  </div>
+
+                  {/* SEO & Social Share Metadata */}
+                  <div className="sm:col-span-2 pt-4 mt-2 border-t border-slate-200/80 space-y-3">
+                    <div>
+                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#033C8D]">
+                        SEO &amp; Social Share Metadata (Google / WhatsApp / LinkedIn)
+                      </h4>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Controls the title and description shown on Google Search and when students share this college link.
+                      </p>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <label className="text-xs font-bold text-slate-700">
+                          Meta Title
+                        </label>
+                        <span
+                          className={`text-[10px] font-bold ${
+                            (formData.seoTitle || '').length > 65 ? 'text-amber-600' : 'text-slate-400'
+                          }`}
+                        >
+                          {(formData.seoTitle || '').length}/65 chars (Recommended 50–60)
+                        </span>
+                      </div>
+                      <input
+                        type="text"
+                        value={formData.seoTitle}
+                        onChange={(e) => handleChange('seoTitle', e.target.value)}
+                        className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-[#033C8D] focus:ring-1 focus:ring-[#033C8D] outline-none"
+                        placeholder={`${formData.name || 'College Name'}: Fees, Cutoffs, Placements | VidyaScope`}
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <label className="text-xs font-bold text-slate-700">
+                          Meta Description
+                        </label>
+                        <span
+                          className={`text-[10px] font-bold ${
+                            (formData.metaDescription || '').length > 160 ? 'text-amber-600' : 'text-slate-400'
+                          }`}
+                        >
+                          {(formData.metaDescription || '').length}/160 chars (Recommended 140–160)
+                        </span>
+                      </div>
+                      <textarea
+                        rows={2}
+                        value={formData.metaDescription}
+                        onChange={(e) => handleChange('metaDescription', e.target.value)}
+                        className="w-full p-2.5 text-xs rounded-xl border border-slate-200 focus:border-[#033C8D] focus:ring-1 focus:ring-[#033C8D] outline-none"
+                        placeholder="Check verified fees, NIRF rank, courses, cutoffs, and placement highlights on VidyaScope."
+                      />
+                    </div>
+
+                    {/* Live Google Search Snippet Preview */}
+                    <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Google Search Preview
+                      </p>
+                      <p className="text-[11px] text-emerald-700 truncate">
+                        https://vidyascope.com/colleges/{college?.slug || 'college-slug'}
+                      </p>
+                      <p className="text-sm font-semibold text-[#1a0dab] leading-snug line-clamp-1">
+                        {formData.seoTitle || `${formData.name || 'College Name'}: Fees, Cutoffs & Placements | VidyaScope`}
+                      </p>
+                      <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                        {formData.metaDescription || formData.description || 'Compare verified fees, cutoffs, placements, and admission details on VidyaScope.'}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>

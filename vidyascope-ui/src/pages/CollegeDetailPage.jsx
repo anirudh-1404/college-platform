@@ -295,10 +295,15 @@ const CollegeDetailPage = ({
       naacBadge || null,
     ].filter(Boolean)
 
+    const customTitle = getCleanMetric(college.seoTitle)
+    const customDescription = getCleanMetric(college.metaDescription)
+
+    const finalTitle = customTitle || `${titleParts.join(' | ')} — VidyaScope`
     const description =
-      descBits.length > 1
+      customDescription ||
+      (descBits.length > 1
         ? `${descBits.join(' • ')}. Check courses, admission process, cutoffs, and campus gallery on VidyaScope.`
-        : (college.description || `Explore ${college.name} fees, courses, cutoffs, and placements on VidyaScope.`).slice(0, 160)
+        : (college.description || `Explore ${college.name} fees, courses, cutoffs, and placements on VidyaScope.`).slice(0, 160))
 
     const streamLabel = college.stream
       ? `${college.stream.charAt(0).toUpperCase()}${college.stream.slice(1)} Colleges`
@@ -308,7 +313,7 @@ const CollegeDetailPage = ({
       '@type': 'CollegeOrUniversity',
       name: college.name,
       url: `${SITE_BASE_URL}${canonicalPath}`,
-      description: college.description || description,
+      description: customDescription || college.description || description,
     }
     if (college.image) collegeSchema.image = college.image
     if (college.logo) collegeSchema.logo = college.logo
@@ -322,7 +327,7 @@ const CollegeDetailPage = ({
 
     return {
       skip: false,
-      title: `${titleParts.join(' | ')} — VidyaScope`,
+      title: finalTitle,
       description,
       canonicalPath,
       image: college.image || college.logo || undefined,

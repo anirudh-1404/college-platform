@@ -258,6 +258,62 @@ const Step1BasicInfo = ({ collegeData, onChange, isReadOnly = false }) => {
           />
         </FormField>
       </section>
+
+      <hr className="border-border-color/80" />
+
+      {/* 5. SEO & Social Share Metadata */}
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-base sm:text-lg font-bold text-text-primary tracking-tight">
+            SEO &amp; Social Share Metadata
+          </h2>
+          <p className="text-xs text-text-secondary mt-0.5">
+            Customize the title and description shown on Google Search and when your college link is shared on WhatsApp, LinkedIn, or X.
+          </p>
+        </div>
+
+        <FormField
+          label="Meta Title"
+          helperText={`${(collegeData.seoTitle || '').length}/65 characters (recommended: 50–60)`}
+        >
+          <TextInput
+            value={collegeData.seoTitle || ''}
+            onChange={(e) => handleChange('seoTitle', e.target.value)}
+            placeholder={`${collegeData.name || 'College Name'}: Fees, Cutoffs & Placements | VidyaScope`}
+            disabled={isReadOnly}
+          />
+        </FormField>
+
+        <FormField
+          label="Meta Description"
+          helperText={`${(collegeData.metaDescription || '').length}/160 characters (recommended: 140–160)`}
+        >
+          <Textarea
+            rows={3}
+            value={collegeData.metaDescription || ''}
+            onChange={(e) => handleChange('metaDescription', e.target.value)}
+            placeholder="Explore verified fees, NIRF rank, courses, cutoffs, and placement highlights on VidyaScope."
+            disabled={isReadOnly}
+            maxLength={220}
+          />
+        </FormField>
+
+        {/* Live Google Search Snippet Preview */}
+        <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-1">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Google Search Preview
+          </p>
+          <p className="text-[11px] text-emerald-700 truncate">
+            https://vidyascope.com/colleges/{collegeData.slug || 'your-college'}
+          </p>
+          <p className="text-sm font-semibold text-[#1a0dab] leading-snug line-clamp-1">
+            {collegeData.seoTitle || `${collegeData.name || 'College Name'}: Fees, Cutoffs & Placements | VidyaScope`}
+          </p>
+          <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+            {collegeData.metaDescription || collegeData.description || 'Compare verified fees, cutoffs, placements, and admission details on VidyaScope.'}
+          </p>
+        </div>
+      </section>
     </div>
   )
 }

@@ -192,6 +192,8 @@ export const getPublicColleges = async (req, res) => {
         snapshot: c.snapshot,
         showOnHome: Boolean(c.showOnHome),
         featuredOrder: Number(c.featuredOrder) || 0,
+        seoTitle: resolveCleanText(c.seoTitle),
+        metaDescription: resolveCleanText(c.metaDescription),
       };
     });
 
@@ -286,6 +288,8 @@ export const getPublicCollegeDetail = async (req, res) => {
       snapshot: college.snapshot,
       showOnHome: Boolean(college.showOnHome),
       featuredOrder: Number(college.featuredOrder) || 0,
+      seoTitle: resolveCleanText(college.seoTitle),
+      metaDescription: resolveCleanText(college.metaDescription),
       views: (college.views || 0) + 1,
     };
 

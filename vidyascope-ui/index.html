@@ -28,10 +28,12 @@
           query = '?id=' + encodeURIComponent(params.get('id'));
         }
         var canonicalHref = 'https://vidyascope.com' + path + query;
-        var link = document.createElement('link');
-        link.setAttribute('rel', 'canonical');
-        link.setAttribute('href', canonicalHref);
-        document.head.appendChild(link);
+        if (!document.head.querySelector('link[rel="canonical"]')) {
+          var link = document.createElement('link');
+          link.setAttribute('rel', 'canonical');
+          link.setAttribute('href', canonicalHref);
+          document.head.appendChild(link);
+        }
       } catch (e) {}
     })();
   </script>

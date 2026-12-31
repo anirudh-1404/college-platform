@@ -546,6 +546,14 @@ export const updateCollegeByAdmin = async (req, res) => {
       }
     }
 
+    // Trim SEO metadata if supplied
+    if (updates.seoTitle !== undefined) {
+      updates.seoTitle = String(updates.seoTitle || "").trim();
+    }
+    if (updates.metaDescription !== undefined) {
+      updates.metaDescription = String(updates.metaDescription || "").trim();
+    }
+
     // Merge updates
     Object.keys(updates).forEach((key) => {
       if (key !== "_id" && key !== "slug") {

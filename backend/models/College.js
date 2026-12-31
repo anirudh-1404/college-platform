@@ -283,6 +283,18 @@ const collegeSchema = new mongoose.Schema(
       },
     },
     similarColleges: { type: [String], default: [] },
+
+    // SEO & Social Share Metadata (stored in MongoDB, editable from Admin & College Portal)
+    seoTitle: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    metaDescription: {
+      type: String,
+      default: "",
+      trim: true,
+    },
   },
   { timestamps: true, strict: false }
 );
