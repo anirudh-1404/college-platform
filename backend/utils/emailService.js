@@ -33,16 +33,21 @@ function getTransporter() {
 }
 
 /**
- * Send inquiry notification email to both info@vidyascope.com and student@vidyascope.com
+ * Send inquiry notification email to all 4 team recipients
  * @param {Object} inquiryData
  */
 export async function sendInquiryNotificationEmail(inquiryData) {
-  // Support comma-separated list and ensure both info@vidyascope.com and student@vidyascope.com receive the inquiry
+  // Support comma-separated list and ensure all 4 recipients always receive inquiries
   const configuredRecipients = process.env.STUDENT_NOTIFICATION_EMAIL
-    ? process.env.STUDENT_NOTIFICATION_EMAIL.split(",").map((e) => e.trim()).filter(Boolean)
+    ? process.env.STUDENT_NOTIFICATION_EMAIL.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean)
     : [];
 
-  const defaultRecipients = ["info@vidyascope.com", "student@vidyascope.com"];
+  const defaultRecipients = [
+    "info@vidyascope.com",
+    "student@vidyascope.com",
+    "anirudhj545@gmail.com",
+    "rishabhloomba860@gmail.com",
+  ];
   const recipientList = Array.from(new Set([...configuredRecipients, ...defaultRecipients]));
   const recipient = recipientList.join(", ");
   const {
